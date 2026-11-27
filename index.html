@@ -4,33 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conversation Design Job Map</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: a clipped-job-ad desk. Cool paper, ink blue, highlighter marks on the numbers that matter; cards are the clippings. */
 :root{
-  --bg:#eef2f6; --surface:#ffffff; --ink:#14202b; --muted:#566777; --line:#d8e0e8;
-  --accent:#1c5cab; --accent-soft:#e3eefb; --mark:#ffe066;
-  --lv-m:#184f95; --lv-u:#2a78d6; --lv-n:#86b6ef;
-  --display:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
-  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --bg:#F5F3FB; --surface:#FCFBFF; --ink:#2A2152; --muted:#4A3F7A; --line:#E1DEEE;
+  --accent:#6E4FD8; --accent-soft:#ECE7FB; --mark:#FCA655;
+  --lv-m:#6E4FD8; --lv-u:#9DB4F5; --lv-n:#C8CAD6;
+  --serif:"Instrument Serif",Georgia,serif;
+  --display:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,Menlo,monospace;
   --shadow:0 1px 2px rgba(20,32,43,.06),0 6px 20px rgba(20,32,43,.05);
 }
+/* Dark mode ("Midnight and silver"): used when the visitor's device is set to dark. */
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  :root{
     color-scheme:dark;
-    --bg:#0f151b; --surface:#18212a; --ink:#e8eef3; --muted:#9bafc0; --line:#2b3845;
-    --accent:#86b6ef; --accent-soft:#1b2c40; --mark:#6a5a00;
-    --lv-m:#9ec5f4; --lv-u:#3987e5; --lv-n:#1c5cab;
+    --bg:#16132B; --surface:#1F1B3A; --ink:#E8E6F2; --muted:#B9BCCB; --line:#332E55;
+    --accent:#BBAAFF; --accent-soft:#2A2452; --mark:#8C4F16;
+    --lv-m:#BBAAFF; --lv-u:#7F9CFF; --lv-n:#6B6E80;
     --shadow:0 1px 2px rgba(0,0,0,.4);
   }
-}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#0f151b; --surface:#18212a; --ink:#e8eef3; --muted:#9bafc0; --line:#2b3845;
-  --accent:#86b6ef; --accent-soft:#1b2c40; --mark:#6a5a00;
-  --lv-m:#9ec5f4; --lv-u:#3987e5; --lv-n:#1c5cab;
-  --shadow:0 1px 2px rgba(0,0,0,.4);
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -39,7 +34,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:18px}
 header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,5vw,40px);line-height:1.05;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
 h1 mark,.tile b mark{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit;padding:0 .08em}
 .sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
 .status{font-family:var(--mono);font-size:12px;color:var(--muted)}
@@ -71,7 +66,7 @@ h3{font-family:var(--display);font-size:16px;margin:0 0 10px}
 .drow.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
 .dl{font-size:13px;overflow-wrap:anywhere}
 .dt{height:10px;display:block}
-.db{display:block;height:100%;background:var(--lv-u);border-radius:0 4px 4px 0;min-width:3px}
+.db{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:3px}
 .dn{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:0 0 10px}
 .legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
