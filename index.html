@@ -27,7 +27,7 @@
     --shadow:0 1px 2px rgba(0,0,0,.4);
   }
   /* On dark, the bright marigold goes as a thin line under the words instead of a highlighter behind them. */
-  :root h1 mark,:root .tile b mark{background:linear-gradient(transparent 86%,var(--mark) 86%)}
+  :root h1 mark,:root .tile b mark,:root .sum mark{background:linear-gradient(transparent 86%,var(--mark) 86%)}
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:18px}
 header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
 h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
-h1 mark,.tile b mark{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit;padding:0 .08em}
+h1 mark,.tile b mark,.sum mark{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit;padding:0 .08em}
 .sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
 .status{font-family:var(--mono);font-size:12px;color:var(--muted)}
 nav.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
@@ -109,6 +109,12 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--accent-soft)}
 .tag{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);white-space:nowrap}
 .tag.flag{background:none;border:1px dashed var(--muted);color:var(--muted)}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+/* Status pills: same scale as the skill levels. Violet = strongest, blue = middle, plain outline = secondary. */
+.pill.v{background:var(--lv-m);border-color:var(--lv-m);color:var(--surface);font-weight:500}
+.pill.b{background:var(--lv-u);border-color:var(--lv-u);color:#1E1940;font-weight:500}
+table.tvb td{vertical-align:middle}
+.sum{margin:2px 0 6px;font-size:15px}
+.sum b{font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
 .modal{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0}
 .sheet{background:var(--surface);width:100%;max-width:680px;max-height:88vh;overflow:auto;border-radius:14px 14px 0 0;padding:20px 18px 28px;display:flex;flex-direction:column;gap:14px}
 @media (min-width:700px){.modal{align-items:center;padding:24px}.sheet{border-radius:14px}}
@@ -149,6 +155,8 @@ footer{color:var(--muted);font-size:12.5px;max-width:80ch}
 var S={postings:[],skills:{},filters:{},tab:"overview",group:"All",loaded:false,state:"loading",modal:null};
 var LV={m:"Must-have",u:"Level unclear",i:"Implied, not named",n:"Nice-to-have"};
 var LVC={m:"lm",u:"lu",i:"li",n:"ln"};
+var CDL={yes:"Yes",partly:"Partly",no:"No"};          /* labels for cd_named */
+var CDC={yes:" v",partly:" b",no:""};                 /* same colour scale as skill levels: violet, blue, grey */
 var FL={path:"Path",coding:"Coding",work_model:"Work model",employer_type:"Employer",title_family:"Title family",origin:"Company origin",profile:"Profile",years_label:"Years asked",lang:"Posting language",employment:"Employment"};
 var TABS=[["overview","Overview"],["skills","Skills"],["roles","Roles"],["postings","Postings"]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -217,7 +225,11 @@ function rolesTab(L){
   L.forEach(function(p){(p.tools||[]).forEach(function(t){if(!tm[t]){tm[t]=[];tools.push(t);}tm[t].push(p);});});
   tools.sort(function(a,b){return tm[b].length-tm[a].length||a.localeCompare(b);});
   var tl='<section class="card wide"><h2>Tools and platforms named</h2><p class="note">Named anywhere in the posting, required or not. Tap one to see where.</p><div class="tags" style="gap:8px">'+tools.map(function(t){return '<button class="chip'+(tm[t].length>1?'':' ghost')+'" data-tool="'+esc(t)+'">'+esc(t)+' <small>'+tm[t].length+'</small></button>';}).join("")+'</div></section>';
-  var tt='<section class="card wide"><h2>Title versus body</h2><p class="note">How the role is labelled, and what the description asks for.</p><div class="scroll"><table><thead><tr><th>#</th><th>Title as posted</th><th>What the body describes</th><th>Conversational design named</th></tr></thead><tbody>'+L.map(function(p){return '<tr class="click" data-post="'+p.n+'"><td class="num">#'+nn(p)+'</td><td><b>'+esc(p.title)+'</b></td><td>'+esc(p.body)+'</td><td>'+esc(p.cd_mention)+'</td></tr>';}).join("")+'</tbody></table></div></section>';
+  var mis=L.filter(function(p){return p.mismatch;}).length;
+  var tt='<section class="card wide"><h2>Title versus body</h2><p class="sum"><b><mark>'+mis+'</mark></b> of '+L.length+' titles say something different from what the body asks for.</p><p class="note">Hover a value for the detail; tap a row to read what the body describes.</p><div class="scroll"><table class="tvb"><thead><tr><th>#</th><th>Title as posted</th><th>Title vs body</th><th>Conversation design named</th></tr></thead><tbody>'+L.map(function(p){
+    return '<tr class="click" data-post="'+p.n+'"><td class="num">#'+nn(p)+'</td><td><b>'+esc(p.title)+'</b></td>'+
+    '<td>'+(p.mismatch?'<span class="pill v" data-tip="'+esc(p.mismatch_note)+'">Mismatch</span>':'<span class="pill">Matches</span>')+'</td>'+
+    '<td><span class="pill'+(CDC[p.cd_named]||"")+'" data-tip="'+esc(p.cd_mention)+'">'+(CDL[p.cd_named]||esc(p.cd_mention))+'</span></td></tr>';}).join("")+'</tbody></table></div></section>';
   return '<div class="grid">'+mx+dist("Profile asked","profile",L,"Builder writes code. Bridge translates client problems into deployments. Craft is a design discipline.")+dist("Company origin","origin",L)+dist("Posting language","lang",L)+tl+tt+'</div>';
 }
 function postCard(p){
@@ -237,7 +249,9 @@ function postModal(n){
   '<div class="sec"><h4>Role families merged</h4><div class="tags">'+(p.domains||[]).map(function(d){return '<span class="tag">'+esc(d)+'</span>';}).join("")+'</div></div>'+
   ((p.tools||[]).length?'<div class="sec"><h4>Tools and platforms named</h4><div class="tags">'+p.tools.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div></div>':"")+
   sk+
-  (p.mismatch_note?'<div class="sec"><h4>Title versus body</h4>'+esc(p.mismatch_note)+'</div>':"")+'</div>';
+  (p.body?'<div class="sec"><h4>What the body describes</h4>'+esc(p.body)+'</div>':"")+
+  '<div class="sec"><h4>Title versus body</h4>'+(p.mismatch?'<span class="pill v">Mismatch</span> ':'<span class="pill">Matches</span> ')+esc(p.mismatch_note)+'</div>'+
+  '<div class="sec"><h4>Conversation design named</h4><span class="pill'+(CDC[p.cd_named]||"")+'">'+(CDL[p.cd_named]||"")+'</span> '+esc(p.cd_mention)+'</div></div>';
 }
 function skillModal(k){
   var s=S.skills[k];if(!s)return "";
