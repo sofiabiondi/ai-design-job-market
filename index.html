@@ -104,7 +104,8 @@ button.lnk:hover{text-decoration:underline}
   .drow{grid-template-columns:1fr 26px}.drow .dl{grid-column:1/-1}
 }
 /* Overview hubs */
-.grid.ov{margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+/* One hub per row, read top to bottom (Sofía, 2026-11-30): side by side they competed for attention. */
+.grid.ov{margin-top:14px;grid-template-columns:1fr}
 .tiles.k4{grid-template-columns:repeat(4,1fr)}
 @media (max-width:640px){.tiles.k4{grid-template-columns:repeat(2,1fr)}}
 .hub h3{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 6px}
@@ -114,7 +115,7 @@ button.lnk:hover{text-decoration:underline}
 .stk span:first-child{border-radius:4px 0 0 4px}.stk span:last-child{border-radius:0 4px 4px 0}
 .stk-l{margin:6px 0 0}.stk-l b{color:var(--ink);font-family:var(--mono);font-weight:500}
 .lx{background:transparent;outline:1px dashed var(--muted);outline-offset:-1px}
-.fams{display:flex;flex-direction:column;gap:2px}
+.fams{display:flex;flex-direction:column;gap:2px;max-width:360px}
 .frow{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:7px 6px;border-radius:6px;width:100%}
 .frow:hover,.frow.on{background:var(--accent-soft)}
 .frow i{width:14px;height:14px;border-radius:3px}
