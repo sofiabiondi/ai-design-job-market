@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conversation Design Job Map</title>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- d3-cloud (Jason Davies): places the words of the tools cloud on a spiral from the centre, largest first. -->
+<script src="https://cdn.jsdelivr.net/npm/d3-cloud@1.2.7/build/d3.layout.cloud.js"></script>
 <style>
 /* Brand round 2. One emphasis per element: dark (--cover) marks a whole zone, marigold (--mark) marks small points only. */
 :root{
@@ -14,6 +16,7 @@
   --lv-m:#3B2A8C; --lv-u:#8B74E8; --lv-n:#DAD6EA;  /* skill levels: "wider value range" */
   --cover:#2A2152; --cover-ink:#F3F1FA; --cover-muted:#C9C6DA;
   --f-pd:#3B2A8C; --f-ux:#A99BF0; --f-eng:#4A72D9; --f-cons:#9AA3B5;  /* career-path families */
+  --cloud-rep:#3B2A8C; --cloud-one:#A4A1B8;                            /* tools cloud: 2+ postings, one posting */
   --title:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --display:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
   --body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -30,6 +33,7 @@
     --lv-m:#C9BCFF; --lv-u:#7D68D8; --lv-n:#4A4766;
     --cover:#2B2260; --cover-ink:#F3F1FA; --cover-muted:#C9C6DA;
     --f-pd:#9C86FF; --f-ux:#D2C9FF; --f-eng:#6F95FF; --f-cons:#8A93A8;
+    --cloud-rep:#BBAAFF; --cloud-one:#6B6E80;
     --shadow:0 1px 2px rgba(0,0,0,.4);
   }
   .gdot,.gdot.f-ux,.gdot.f-cons{color:#16132B}  /* family colours are light on dark: dark numbers read better */
@@ -170,6 +174,15 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--accent-soft)}
 /* Status pills: same scale as the skill levels. Violet = strongest, blue = middle, plain outline = secondary. */
 .pill.v{background:var(--lv-m);border-color:var(--lv-m);color:var(--surface);font-weight:500}
 .pill.b{background:var(--lv-u);border-color:var(--lv-u);color:#1E1940;font-weight:500}
+.stack{display:flex;flex-direction:column;gap:14px}
+/* Tools cloud: two colours only (variant A). */
+.cloud{display:flex;justify-content:center;margin:4px 0 8px;min-height:200px}
+.cloud svg{max-width:760px;height:auto;overflow:visible}
+.cw{font-family:var(--body);cursor:pointer}
+.cw.rep{fill:var(--cloud-rep);font-weight:600}
+.cw.one{fill:var(--cloud-one);font-weight:500}
+.cw:hover{fill:var(--accent)}
+.c-rep{background:var(--cloud-rep)}.c-one{background:var(--cloud-one)}
 /* Title versus body: label + description on the left (they differ in weight, colour and size), dots on the right. */
 .gaps{display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .grow2{display:grid;grid-template-columns:minmax(0,38%) 1fr;gap:10px 20px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -226,7 +239,7 @@ footer{color:var(--muted);font-size:12.5px;max-width:80ch}
 (function(){
 "use strict";
 /* S holds everything the page knows: the postings, the skills catalogue, and what the reader has selected. */
-var S={postings:[],skills:{},groups:[],merged:{},parts:{},open:{},literal:false,region:null,gapSel:null,filters:{},tab:"overview",group:"All",loaded:false,state:"loading",modal:null};
+var S={postings:[],skills:{},groups:[],merged:{},parts:{},open:{},literal:false,region:null,gapSel:null,allTools:false,filters:{},tab:"overview",group:"All",loaded:false,state:"loading",modal:null};
 var LV={m:"Must-have",u:"Level unclear",i:"Implied, not named",n:"Nice-to-have"};
 var LVC={m:"lm",u:"lu",i:"li",n:"ln"};
 var CDL={yes:"Yes",partly:"Partly",no:"No"};          /* labels for cd_named */
@@ -373,7 +386,71 @@ function skillsTab(L){
     var chips=[{id:"All",name:"All"}].concat(S.groups);
     return '<section class="card"><h2>All '+nlit+' skills as the postings state them</h2><p class="note">The literal list, before merging. Each one belongs to one merged skill in the grouped view.</p><div class="bar" style="margin-bottom:12px">'+chips.map(function(g){return '<button class="chip'+(S.group===g.id?' on':'')+'" data-group="'+esc(g.id)+'">'+esc(g.name)+'</button>';}).join("")+'</div>'+LEGEND+skillRows(skillData(L,S.group),n)+'<button class="more" data-literal="0">Back to skills by group</button></section>';
   }
-  return '<section class="card"><h2>Skills by group</h2><p class="note">Groups go from core to cross-cutting. A posting counts for a group or a skill if it asks for any of its parts, at any level. Tap a group to open its skills; hover or tap a skill to see the skills it merges, as the postings state them.</p>'+LEGEND+groupRows(L)+'<button class="more" data-literal="1">See all '+nlit+' skills as the postings state them</button></section>';
+  return '<div class="stack"><section class="card"><h2>Skills by group</h2><p class="note">Groups go from core to cross-cutting. A posting counts for a group or a skill if it asks for any of its parts, at any level. Tap a group to open its skills; hover or tap a skill to see the skills it merges, as the postings state them.</p>'+LEGEND+groupRows(L)+'<button class="more" data-literal="1">See all '+nlit+' skills as the postings state them</button></section>'+toolsCard(L)+'</div>';
+}
+
+/* Tools cloud. Size = number of postings that name the tool. Deep violet = named in 2+ postings, grey = named once.
+   v1 shows every repeated tool plus a selection of single-mention tools, picked in turns across postings
+   so that no single posting fills the cloud. "See all tools" lists every one with its count. */
+var CLOUD_SINGLES=21;
+function toolCounts(L){
+  var tm={},order=[];
+  L.forEach(function(p){(p.tools||[]).forEach(function(t){if(!tm[t]){tm[t]=[];order.push(t);}if(tm[t].indexOf(p)<0)tm[t].push(p);});});
+  return {tm:tm,all:order.sort(function(a,b){return tm[b].length-tm[a].length||a.localeCompare(b);})};
+}
+function cloudWords(L){
+  var T=toolCounts(L),tm=T.tm;
+  var rep=T.all.filter(function(t){return tm[t].length>1;});
+  var queues=L.map(function(p){return (p.tools||[]).filter(function(t){return tm[t].length===1;});});
+  var singles=[],i=0;
+  while(singles.length<CLOUD_SINGLES&&queues.some(function(q){return q.length;})){var q=queues[i%queues.length];if(q.length)singles.push(q.shift());i++;}
+  var nSingle=T.all.length-rep.length;
+  return {tm:tm,total:T.all.length,rest:nSingle-singles.length,words:rep.concat(singles).map(function(t,k){return {text:t,c:tm[t].length,rot:tm[t].length===1&&k%4===1};})};
+}
+function toolsCard(L){
+  var W=cloudWords(L),T=toolCounts(L);
+  var body;
+  if(S.allTools){
+    body='<div class="tags" style="gap:8px">'+T.all.map(function(t){return '<button class="chip'+(T.tm[t].length>1?'':' ghost')+'" data-tool="'+esc(t)+'">'+esc(t)+' <small>'+T.tm[t].length+'</small></button>';}).join("")+'</div><button class="more" data-alltools="0">Back to the cloud</button>';
+  }else{
+    body='<div id="cloud" class="cloud" role="list" aria-label="Most named tools"></div>'+
+      '<div class="legend" style="justify-content:center"><span><i class="c-rep"></i>Named in 2+ postings</span><span><i class="c-one"></i>Named once</span></div>'+
+      '<p class="note" style="text-align:center"><span id="cloudnote">'+(W.rest>0?'Showing '+W.words.length+' of '+W.total+' tools. ':'')+'</span>Size is the number of postings that name the tool. Hover or tap a word to see where.</p>'+
+      '<button class="more" data-alltools="1">See all '+W.total+' tools</button>';
+  }
+  return '<section class="card"><h2>Tools and platforms named</h2><p class="note">Named anywhere in the posting, required or not.</p>'+body+'</section>';
+}
+/* d3-cloud lays the words out asynchronously; the result is kept so redrawing the tab does not reshuffle the words. */
+var cloudCache={key:null,words:null};
+function drawCloud(){
+  var el=$("cloud");if(!el)return;
+  var W=cloudWords(list()),w=Math.max(280,Math.min(el.clientWidth,760)),h=Math.round(w*(w<500?1.1:0.42));
+  var max=Math.max.apply(null,W.words.map(function(x){return x.c;}).concat([2]));
+  function size(c){return Math.round((w<500?11:13)+(w<500?26:40)*Math.sqrt((c-1)/(max-1)));}
+  function paint(words){
+    el.innerHTML='<svg viewBox="'+(-w/2)+' '+(-h/2)+' '+w+' '+h+'" width="100%" role="presentation">'+words.map(function(d){
+      return '<text role="listitem" class="cw '+(d.c>1?'rep':'one')+'" data-tool="'+esc(d.text)+'" data-tip="'+esc(d.text+": "+d.c+" posting"+(d.c>1?"s":""))+'" text-anchor="middle" transform="translate('+d.x+','+d.y+') rotate('+d.rotate+')" style="font-size:'+d.size+'px">'+esc(d.text)+'</text>';
+    }).join("")+'</svg>';
+    /* The note counts the words actually drawn, so it always matches the cloud. */
+    var note=$("cloudnote");if(note)note.textContent=words.length<W.total?'Showing '+words.length+' of '+W.total+' tools; the rest are named once. ':'';
+  }
+  var key=JSON.stringify([w,W.words.map(function(x){return x.text+x.c;})]);
+  if(cloudCache.key===key){h=cloudCache.h;paint(cloudCache.words);return;}
+  if(document.fonts&&document.fonts.status!=="loaded"){document.fonts.ready.then(drawCloud);return;}  /* words are measured in Geist */
+  if(!(window.d3&&d3.layout&&d3.layout.cloud)){  /* the library did not load: show the words as a list */
+    el.innerHTML='<div class="tags" style="gap:8px">'+W.words.map(function(d){return '<button class="chip'+(d.c>1?'':' ghost')+'" data-tool="'+esc(d.text)+'">'+esc(d.text)+' <small>'+d.c+'</small></button>';}).join("")+'</div>';return;
+  }
+  /* d3-cloud drops words that do not fit; if any is dropped, try again with a taller area. */
+  (function layout(hh,tries){
+    d3.layout.cloud().size([w,hh]).words(W.words.map(function(x){return {text:x.text,c:x.c,size:size(x.c),rot:x.rot};}))
+      .padding(function(d){return d.c>1?7:4;}).spiral("archimedean").random(function(){return 0.5;})
+      .rotate(function(d){return d.rot?90:0;})
+      .font("Geist").fontWeight(function(d){return d.c>1?600:500;}).fontSize(function(d){return d.size;})
+      .on("end",function(words){
+        if(words.length<W.words.length&&tries<8){layout(Math.round(hh*1.15),tries+1);return;}
+        h=hh;cloudCache={key:key,words:words,h:hh};if($("cloud"))paint(words);
+      }).start();
+  })(h,0);
 }
 /* The 12 groups in their fixed order; an open group shows its merged skills. Used in the Overview and the Skills tab. */
 function groupRows(L){
@@ -447,12 +524,8 @@ function titleBody(L){
 }
 function rolesTab(L){
   var mx=fusion(L);
-  var tm={},tools=[];
-  L.forEach(function(p){(p.tools||[]).forEach(function(t){if(!tm[t]){tm[t]=[];tools.push(t);}tm[t].push(p);});});
-  tools.sort(function(a,b){return tm[b].length-tm[a].length||a.localeCompare(b);});
-  var tl='<section class="card wide"><h2>Tools and platforms named</h2><p class="note">Named anywhere in the posting, required or not. Tap one to see where.</p><div class="tags" style="gap:8px">'+tools.map(function(t){return '<button class="chip'+(tm[t].length>1?'':' ghost')+'" data-tool="'+esc(t)+'">'+esc(t)+' <small>'+tm[t].length+'</small></button>';}).join("")+'</div></section>';
   var tt=titleBody(L);
-  return '<div class="grid">'+mx+dist("Profile asked","profile",L,"Builder writes code. Bridge translates client problems into deployments. Craft is a design discipline.")+dist("Company origin","origin",L)+dist("Posting language","lang",L)+tl+tt+'</div>';
+  return '<div class="grid">'+mx+dist("Profile asked","profile",L,"Builder writes code. Bridge translates client problems into deployments. Craft is a design discipline.")+dist("Company origin","origin",L)+dist("Posting language","lang",L)+tt+'</div>';
 }
 function postCard(p){
   return '<button class="post" data-post="'+p.n+'"><span class="hd"><span>#'+nn(p)+'</span><span>'+esc(p.date_seen)+'</span></span><strong>'+esc(p.title)+'</strong><span class="co">'+esc(p.employer_type)+' · '+esc(p.location)+'</span><span class="tags"><span class="tag">'+esc(p.path)+'</span><span class="tag">'+esc(p.work_model)+'</span><span class="tag">code: '+esc(p.coding)+'</span><span class="tag">'+esc(p.years_label)+'</span>'+(p.repost?'<span class="tag flag">repost</span>':'')+(p.closed?'<span class="tag flag">closed when seen</span>':'')+'</span></button>';
@@ -513,6 +586,7 @@ function render(){
     v.innerHTML='<div class="empty">'+(S.state==="error"?"The data could not be loaded. Try reloading the page.":S.loaded?"No postings recorded yet.":"Loading postings")+'</div>';
   }else{
     v.innerHTML=S.tab==="skills"?skillsTab(L):S.tab==="roles"?rolesTab(L):S.tab==="postings"?postingsTab(L):overview(L);
+    drawCloud();
   }
   var dates=S.postings.map(function(p){return p.date_seen||"";}).sort();
   $("status").textContent=S.state==="ready"?S.postings.length+" postings · last added "+(dates[dates.length-1]||"n/a"):S.state==="error"?"Data not loaded":"Loading";
@@ -521,7 +595,7 @@ function render(){
 function setTab(t){S.tab=t;try{history.replaceState(null,"","#"+t);}catch(e){location.hash=t;}render();window.scrollTo(0,0);}
 
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-close],[data-backdrop],[data-post],[data-skill],[data-merged],[data-reg],[data-gap],[data-tool],[data-tab],[data-fk],[data-clear],[data-group],[data-gopen],[data-literal]");
+  var t=e.target.closest("[data-close],[data-backdrop],[data-post],[data-skill],[data-merged],[data-reg],[data-gap],[data-alltools],[data-tool],[data-tab],[data-fk],[data-clear],[data-group],[data-gopen],[data-literal]");
   if(!t)return;
   var d=t.dataset;
   if(d.close){S.modal=null;renderModal();return;}
@@ -530,6 +604,7 @@ document.addEventListener("click",function(e){
   if(d.merged){S.modal={t:"merged",v:d.merged};renderModal();return;}
   if(d.reg){S.region=S.region===d.reg?null:d.reg;render();return;}
   if(d.gap){S.gapSel=String(S.gapSel)===d.gap?null:d.gap;render();return;}
+  if(d.alltools){S.allTools=d.alltools==="1";render();return;}
   if(d.gopen){S.open[d.gopen]=!S.open[d.gopen];render();return;}
   if(d.literal){S.literal=d.literal==="1";S.group="All";render();return;}
   if(d.tool){S.modal={t:"tool",v:d.tool};renderModal();return;}
@@ -571,6 +646,7 @@ document.addEventListener("pointermove",function(e){
   if(y+tip.offsetHeight>window.innerHeight-8)y=e.clientY-tip.offsetHeight-10;
   tip.style.left=x+"px";tip.style.top=y+"px";
 });
+var rz;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(drawCloud,200);});
 window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(TABS.some(function(t){return t[0]===h;})){S.tab=h;render();}});
 (function(){var h=location.hash.slice(1);if(TABS.some(function(t){return t[0]===h;}))S.tab=h;})();
 render();
