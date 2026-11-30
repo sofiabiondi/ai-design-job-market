@@ -1,354 +1,410 @@
 {
+  "groups": [
+    {"id": "experience_design", "name": "Experience design"},
+    {"id": "coding", "name": "Coding"},
+    {"id": "ai_reliability", "name": "AI reliability"},
+    {"id": "platforms", "name": "Platforms"},
+    {"id": "ai_tools", "name": "AI tools"},
+    {"id": "analytics", "name": "Analytics"},
+    {"id": "consulting", "name": "Consulting"},
+    {"id": "communication", "name": "Communication"},
+    {"id": "portfolio_credentials", "name": "Portfolio and credentials"},
+    {"id": "english", "name": "English"},
+    {"id": "industry", "name": "Industry"},
+    {"id": "work_style", "name": "Work style"}
+  ],
+  "merged": {
+    "conversation_design": {"name": "Conversation design", "group": "experience_design"},
+    "ui_design": {"name": "UI design", "group": "experience_design"},
+    "ux_research": {"name": "UX research", "group": "experience_design"},
+    "ai_ux": {"name": "AI UX", "group": "experience_design"},
+    "python": {"name": "Python", "group": "coding"},
+    "frontend_prototyping": {"name": "Front-end prototyping", "group": "coding"},
+    "api_integration": {"name": "API integration", "group": "coding"},
+    "agent_development": {"name": "Agent development", "group": "coding"},
+    "software_engineering": {"name": "Software engineering", "group": "coding"},
+    "ai_compliance": {"name": "AI compliance", "group": "ai_reliability"},
+    "prompts_guardrails": {"name": "Prompts and guardrails", "group": "ai_reliability"},
+    "ai_knowledge_base": {"name": "AI knowledge base", "group": "ai_reliability"},
+    "agent_platforms": {"name": "Agent platforms", "group": "platforms"},
+    "ivr_contact_center": {"name": "IVR and contact center", "group": "platforms"},
+    "support_platforms": {"name": "Customer support platforms", "group": "platforms"},
+    "whatsapp": {"name": "WhatsApp", "group": "platforms"},
+    "ai_tools_at_work": {"name": "AI tools at work", "group": "ai_tools"},
+    "workflow_automation": {"name": "Workflow automation", "group": "ai_tools"},
+    "kpi_analysis": {"name": "KPI analysis", "group": "analytics"},
+    "conversation_review": {"name": "Conversation review", "group": "analytics"},
+    "machine_learning": {"name": "Machine learning", "group": "analytics"},
+    "client_workshops": {"name": "Client workshops", "group": "consulting"},
+    "business_analysis": {"name": "Business analysis", "group": "consulting"},
+    "delivery_ownership": {"name": "Delivery ownership", "group": "consulting"},
+    "sales": {"name": "Sales", "group": "consulting"},
+    "presenting_to_execs": {"name": "Presenting to execs", "group": "communication"},
+    "documentation": {"name": "Documentation", "group": "communication"},
+    "customer_training": {"name": "Customer training", "group": "communication"},
+    "portfolio": {"name": "Portfolio", "group": "portfolio_credentials"},
+    "tech_degree": {"name": "Tech degree", "group": "portfolio_credentials"},
+    "vendor_certification": {"name": "Vendor certification", "group": "portfolio_credentials"},
+    "fluent_english": {"name": "Fluent English", "group": "english"},
+    "multilingual_content": {"name": "Multilingual content", "group": "english"},
+    "regulated_sectors": {"name": "Regulated sectors", "group": "industry"},
+    "b2b_products": {"name": "B2B products", "group": "industry"},
+    "edtech": {"name": "EdTech", "group": "industry"},
+    "civic_tech": {"name": "Civic tech", "group": "industry"},
+    "cross_team_work": {"name": "Cross-team work", "group": "work_style"},
+    "builder_mindset": {"name": "Builder mindset", "group": "work_style"},
+    "leadership": {"name": "Leadership", "group": "work_style"}
+  },
   "items": {
     "accessibility": {
-      "g": "Design",
       "name": "Accessibility, responsive layouts, UI states",
+      "parent": "ui_design",
       "type": "UX"
     },
     "agent_frameworks": {
-      "g": "Coding and engineering",
       "name": "Agent frameworks (LangGraph, CrewAI, AutoGen, Semantic Kernel)",
+      "parent": "agent_development",
       "type": "Coding"
     },
     "ai_portfolio": {
-      "g": "Credentials and proof",
       "name": "Portfolio showing AI-assisted or AI-built work",
+      "parent": "portfolio",
       "type": "Proof of work"
     },
     "ai_tools_daily": {
-      "g": "Ways of working",
       "name": "AI tools and AI coding assistants in daily work",
+      "parent": "ai_tools_at_work",
       "type": "Productivity"
     },
     "amazon_connect": {
-      "g": "Platforms and tools",
       "name": "Amazon Connect ecosystem",
+      "parent": "ivr_contact_center",
       "type": "Platform"
     },
     "analytics_kpis": {
-      "g": "Data and analytics",
       "name": "Bot and adoption analytics, KPIs",
+      "parent": "kpi_analysis",
       "type": "Analytics"
     },
     "api": {
-      "g": "Coding and engineering",
       "name": "REST APIs and API integration",
+      "parent": "api_integration",
       "type": "Integration"
     },
     "asr_nlu": {
-      "g": "Platforms and tools",
       "name": "ASR/NLU under telephony",
+      "parent": "ivr_contact_center",
       "type": "Voice tech"
     },
     "automation": {
-      "g": "Platforms and tools",
       "name": "Building process automations and workflows",
+      "parent": "workflow_automation",
       "type": "Automation"
     },
     "b2b_saas": {
-      "g": "Domain",
       "name": "Complex products: B2B SaaS, marketplaces, content systems, internal tools",
+      "parent": "b2b_products",
       "type": "Domain"
     },
     "builder_mindset": {
-      "g": "Ways of working",
       "name": "Experimental, builder mindset",
+      "parent": "builder_mindset",
       "type": "Mindset"
     },
     "ccaas": {
-      "g": "Platforms and tools",
       "name": "Contact-centre stack: IVR, SIP, CTI, CCaaS",
+      "parent": "ivr_contact_center",
       "type": "Voice infra"
     },
     "change_mgmt": {
-      "g": "Consulting and commercial",
       "name": "Change management and product delivery",
+      "parent": "business_analysis",
       "type": "Delivery"
     },
     "client": {
-      "g": "Consulting and commercial",
       "name": "Client-facing delivery and requirements gathering",
+      "parent": "client_workshops",
       "type": "Consulting"
     },
     "cloud_llm": {
-      "g": "Coding and engineering",
       "name": "Cloud AI platforms and LLM APIs",
+      "parent": "agent_development",
       "type": "Cloud/ML"
     },
     "code_prototyping": {
-      "g": "Coding and engineering",
       "name": "Prototyping in code and design-to-code with AI tools",
+      "parent": "frontend_prototyping",
       "type": "Coding-light/Design"
     },
     "cognigy": {
-      "g": "Platforms and tools",
       "name": "Cognigy",
+      "parent": "agent_platforms",
       "type": "Platform"
     },
     "commercial": {
-      "g": "Consulting and commercial",
       "name": "Commercial acumen: deals, value propositions, sales cycles",
+      "parent": "sales",
       "type": "Commercial"
     },
     "content_portfolio": {
-      "g": "Credentials and proof",
       "name": "Content portfolio: links to videos, articles, courses",
+      "parent": "portfolio",
       "type": "Proof of work"
     },
     "conv_design": {
-      "g": "Design",
       "name": "Conversational/dialog design and agent configuration",
+      "parent": "conversation_design",
       "type": "Design"
     },
     "conv_review": {
-      "g": "Data and analytics",
       "name": "Reviewing and analysing real conversations",
+      "parent": "conversation_review",
       "type": "Analysis"
     },
     "courses_lms": {
-      "g": "Communication and content",
       "name": "Online course creation and LMS",
+      "parent": "customer_training",
       "type": "Enablement"
     },
     "cross_functional": {
-      "g": "Ways of working",
       "name": "Cross-functional bridge work without direct authority",
+      "parent": "cross_team_work",
       "type": "Collaboration"
     },
     "data_ml": {
-      "g": "Data and analytics",
       "name": "Data analysis and machine-learning-based proposals",
+      "parent": "machine_learning",
       "type": "Data/ML"
     },
     "databases": {
-      "g": "Coding and engineering",
       "name": "Databases for memory, history and audit trails",
+      "parent": "software_engineering",
       "type": "Data/infra"
     },
     "declarative_gen_ui": {
-      "g": "Design",
       "name": "Declarative and generative UI (components as specs; interfaces a model assembles)",
+      "parent": "ai_ux",
       "type": "Design/AI"
     },
     "delivery_ownership": {
-      "g": "Consulting and commercial",
       "name": "Delivery ownership: go-live, hypercare, risk",
+      "parent": "delivery_ownership",
       "type": "Delivery"
     },
     "design_direction": {
-      "g": "Ways of working",
       "name": "Staff-level design direction: patterns, systems, strategy, critique",
+      "parent": "leadership",
       "type": "Leadership"
     },
     "design_eng_collab": {
-      "g": "Ways of working",
       "name": "Designer and engineer collaboration through implementation",
+      "parent": "cross_team_work",
       "type": "Collaboration"
     },
     "design_portfolio": {
-      "g": "Credentials and proof",
       "name": "Design portfolio of shipped digital products, reasoning visible",
+      "parent": "portfolio",
       "type": "Proof of work"
     },
     "devops": {
-      "g": "Coding and engineering",
       "name": "Deployment and monitoring: Docker, Kubernetes",
+      "parent": "software_engineering",
       "type": "DevOps"
     },
     "documentation": {
-      "g": "Communication and content",
       "name": "Documentation, knowledge transfer, reusable assets",
+      "parent": "documentation",
       "type": "Communication"
     },
     "domain_climate": {
-      "g": "Domain",
       "name": "Climate tech, sustainability, civic tech, public sector",
+      "parent": "civic_tech",
       "type": "Domain"
     },
     "domain_edu": {
-      "g": "Domain",
       "name": "Education, EdTech, startups",
+      "parent": "edtech",
       "type": "Domain"
     },
     "domain_regulated": {
-      "g": "Domain",
       "name": "Regulated verticals: healthcare, finance, public sector",
+      "parent": "regulated_sectors",
       "type": "Domain"
     },
     "enablement": {
-      "g": "Communication and content",
       "name": "Customer enablement and adoption programs",
+      "parent": "customer_training",
       "type": "Enablement"
     },
     "english": {
-      "g": "Language",
       "name": "Fluent English",
+      "parent": "fluent_english",
       "type": "Language"
     },
     "eval_models": {
-      "g": "AI quality and config",
       "name": "Evaluating new models and frameworks",
+      "parent": "ai_tools_at_work",
       "type": "AI quality"
     },
     "frontend": {
-      "g": "Coding and engineering",
       "name": "Front-end literacy: HTML/CSS, React",
+      "parent": "frontend_prototyping",
       "type": "Front end"
     },
     "governance": {
-      "g": "AI quality and config",
       "name": "Governance, responsible AI, compliance",
+      "parent": "ai_compliance",
       "type": "Governance"
     },
     "hackathons": {
-      "g": "Credentials and proof",
       "name": "AI hackathons or community projects",
+      "parent": "portfolio",
       "type": "Proof of work"
     },
     "help_center": {
-      "g": "Communication and content",
       "name": "Help Center and knowledge base content",
+      "parent": "documentation",
       "type": "Content"
     },
     "knowledge_rag": {
-      "g": "AI quality and config",
       "name": "Knowledge and RAG configuration",
+      "parent": "ai_knowledge_base",
       "type": "AI config"
     },
     "mcp": {
-      "g": "Coding and engineering",
       "name": "MCP servers and tooling",
+      "parent": "agent_development",
       "type": "Agent tooling"
     },
     "mentoring": {
-      "g": "Ways of working",
       "name": "Mentoring and technical leadership",
+      "parent": "leadership",
       "type": "Leadership"
     },
     "mobile_design": {
-      "g": "Design",
       "name": "Mobile app design (iOS/Android), shipped end to end",
+      "parent": "ui_design",
       "type": "UX/Design"
     },
     "ms_stack": {
-      "g": "Platforms and tools",
       "name": "Microsoft agent stack: Copilot Studio, Bot Framework, Teams",
+      "parent": "agent_platforms",
       "type": "Platform"
     },
     "multilingual": {
-      "g": "Language",
       "name": "Multilingual content and localization with AI",
+      "parent": "multilingual_content",
       "type": "Language"
     },
     "multimodal": {
-      "g": "Design",
       "name": "Agentic, multimodal and non-deterministic experience design",
+      "parent": "ai_ux",
       "type": "Design"
     },
     "ownership_ambiguity": {
-      "g": "Ways of working",
       "name": "End-to-end ownership of loosely defined problems (0→1)",
+      "parent": "builder_mindset",
       "type": "Mindset"
     },
     "presales": {
-      "g": "Consulting and commercial",
       "name": "Pre-sales support: discovery, scoping, estimates",
+      "parent": "sales",
       "type": "Commercial"
     },
     "presenting": {
-      "g": "Communication and content",
       "name": "Presenting and demoing to technical and executive audiences",
+      "parent": "presenting_to_execs",
       "type": "Communication"
     },
     "product_fluency": {
-      "g": "Platforms and tools",
       "name": "Deep product fluency on an AI agent platform",
+      "parent": "agent_platforms",
       "type": "Product expertise"
     },
     "prompt_eval": {
-      "g": "AI quality and config",
       "name": "Prompting, LLM evaluation, guardrails, testing agent answers",
+      "parent": "prompts_guardrails",
       "type": "AI quality"
     },
     "python": {
-      "g": "Coding and engineering",
       "name": "Python",
       "note": "Named in some postings, implied by the frameworks listed in others. One posting asks for programming without naming a language.",
+      "parent": "python",
       "type": "Coding"
     },
     "rag_pipelines": {
-      "g": "Coding and engineering",
       "name": "RAG pipelines, embeddings, vector databases",
+      "parent": "agent_development",
       "type": "Coding/ML"
     },
     "req_tools": {
-      "g": "Platforms and tools",
       "name": "Jira, Confluence, diagramming tools, Office",
+      "parent": "business_analysis",
       "type": "Tools"
     },
     "requirements_writing": {
-      "g": "Consulting and commercial",
       "name": "Functional requirements, user stories, acceptance criteria",
+      "parent": "business_analysis",
       "type": "Business analysis"
     },
     "rtm_uat": {
-      "g": "Consulting and commercial",
       "name": "Requirements traceability, UAT, status reporting",
+      "parent": "business_analysis",
       "type": "Business analysis"
     },
     "software_design": {
-      "g": "Coding and engineering",
       "name": "Software design and scalability",
+      "parent": "software_engineering",
       "type": "Coding"
     },
     "sql_bi": {
-      "g": "Data and analytics",
       "name": "Basic SQL and reporting tools",
+      "parent": "kpi_analysis",
       "type": "Data"
     },
     "structured_output": {
-      "g": "Coding and engineering",
       "name": "Structured output validation (Pydantic, typed schemas)",
+      "parent": "agent_development",
       "type": "Coding"
     },
     "support_platforms": {
-      "g": "Platforms and tools",
       "name": "Customer-support platforms: Intercom, Fin, Salesforce",
+      "parent": "support_platforms",
       "type": "Platform"
     },
     "tech_degree": {
-      "g": "Credentials and proof",
       "name": "Formal technical degree as target profile",
+      "parent": "tech_degree",
       "type": "Credential"
     },
     "ux_research": {
-      "g": "Design",
       "name": "UX research, discovery and validation",
+      "parent": "ux_research",
       "type": "UX"
     },
     "vendor_cert": {
-      "g": "Credentials and proof",
       "name": "Vendor professional certification",
+      "parent": "vendor_certification",
       "type": "Credential"
     },
     "video": {
-      "g": "Communication and content",
       "name": "Video tutorials and explainer videos",
+      "parent": "customer_training",
       "type": "Video"
     },
     "visual_ui": {
-      "g": "Design",
       "name": "Visual UX/UI craft: Figma, design systems, mockups",
+      "parent": "ui_design",
       "type": "UX/UI"
     },
     "voice_design": {
-      "g": "Design",
       "name": "Voice dialog design, voice AI or TTS experience",
+      "parent": "conversation_design",
       "type": "Design (voice)"
     },
     "whatsapp": {
-      "g": "Platforms and tools",
       "name": "WhatsApp Business Platform or similar messaging surfaces",
+      "parent": "whatsapp",
       "type": "Platform"
     }
   }

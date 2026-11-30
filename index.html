@@ -89,6 +89,14 @@ h3{font-family:var(--display);font-size:16px;margin:0 0 10px}
 .st span:last-child{border-radius:0 4px 4px 0}
 .sn{font-family:var(--mono);font-size:12px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sn b{color:var(--ink);font-size:14px}
+/* Skills by group: group rows open to show their merged skills, indented under a thin line. */
+.grow .sl{font-weight:600;font-size:14.5px}
+.caret{display:inline-block;width:16px;color:var(--muted);font-size:12px}
+.gb{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:3px}
+.gsub{margin:2px 0 10px 14px;padding-left:10px;border-left:2px solid var(--line)}
+.msk .sl{font-weight:500}
+button.lnk{color:var(--accent);font-weight:500}
+button.lnk:hover{text-decoration:underline}
 @media (max-width:520px){
   .srow{grid-template-columns:1fr 64px}.srow .sl{grid-column:1/-1}
   .drow{grid-template-columns:1fr 26px}.drow .dl{grid-column:1/-1}
@@ -161,7 +169,7 @@ footer{color:var(--muted);font-size:12.5px;max-width:80ch}
 (function(){
 "use strict";
 /* S holds everything the page knows: the postings, the skills catalogue, and what the reader has selected. */
-var S={postings:[],skills:{},filters:{},tab:"overview",group:"All",loaded:false,state:"loading",modal:null};
+var S={postings:[],skills:{},groups:[],merged:{},parts:{},open:{},literal:false,filters:{},tab:"overview",group:"All",loaded:false,state:"loading",modal:null};
 var LV={m:"Must-have",u:"Level unclear",i:"Implied, not named",n:"Nice-to-have"};
 var LVC={m:"lm",u:"lu",i:"li",n:"ln"};
 var CDL={yes:"Yes",partly:"Partly",no:"No"};          /* labels for cd_named */
@@ -184,22 +192,38 @@ function dist(title,key,L,note){
     return '<button class="drow'+(S.filters[key]===v?' on':'')+'" data-fk="'+esc(key)+'" data-fv="'+esc(v)+'" data-tip="'+esc(ps.map(tag).join(" · "))+'"><span class="dl">'+esc(v)+'</span><span class="dt"><span class="db" style="width:'+(ps.length/max*100)+'%"></span></span><span class="dn">'+ps.length+'</span></button>';
   }).join("")+'</div></section>';
 }
+/* Skills have three levels: 12 groups -> 40 merged skills -> 70 literal skills as the postings state them.
+   Each literal skill names its merged skill ("parent"); each merged skill names its group. */
+var RANK={m:0,u:1,i:2,n:3};
+function groupOf(k){var s=S.skills[k],m=s&&S.merged[s.parent];return m?m.group:"";}
+function groupName(id){var g=S.groups.filter(function(x){return x.id===id;})[0];return g?g.name:id;}
+/* The strongest level at which posting p asks for any of these literal skills (counting rule: any part, any level). */
+function best(p,keys){var b=null;keys.forEach(function(k){var l=p.skills&&p.skills[k];if(l&&(b==null||RANK[l]<RANK[b]))b=l;});return b;}
+function groupParts(gid){var a=[];Object.keys(S.merged).forEach(function(m){if(S.merged[m].group===gid)a=a.concat(S.parts[m]||[]);});return a;}
 function skillData(L,group){
   return Object.keys(S.skills).map(function(k){
     var ps=L.filter(function(p){return p.skills&&p.skills[k];});
-    return {k:k,s:S.skills[k]||{},ps:ps};
-  }).filter(function(r){return r.ps.length&&(!group||group==="All"||r.s.g===group);})
-  .sort(function(a,b){return b.ps.length-a.ps.length||String(a.s.name).localeCompare(String(b.s.name));});
+    return {k:k,name:(S.skills[k]||{}).name,parts:[k],ps:ps};
+  }).filter(function(r){return r.ps.length&&(!group||group==="All"||groupOf(r.k)===group);})
+  .sort(function(a,b){return b.ps.length-a.ps.length||String(a.name).localeCompare(String(b.name));});
 }
-function skillRows(rows,total){
+function mergedData(L,gid){
+  return Object.keys(S.merged).map(function(m){
+    var parts=S.parts[m]||[];
+    return {k:m,name:S.merged[m].name,parts:parts,ps:L.filter(function(p){return best(p,parts);})};
+  }).filter(function(r){return r.ps.length&&(!gid||S.merged[r.k].group===gid);})
+  .sort(function(a,b){return b.ps.length-a.ps.length||a.name.localeCompare(b.name);});
+}
+/* One row per skill: a bar split by level. Bar length is relative to all postings in view, so rows compare across levels. */
+function skillRows(rows,total,merged){
   if(!rows.length)return '<p class="note">No skills for this selection.</p>';
-  var max=rows[0].ps.length;
   return rows.map(function(r){
     var seg=["m","u","i","n"].map(function(l){
-      var c=r.ps.filter(function(p){return p.skills[r.k]===l;}).length;
-      return c?'<span class="'+LVC[l]+'" style="width:'+(c/max*100)+'%" data-tip="'+esc(LV[l]+": "+c)+'"></span>':"";
+      var c=r.ps.filter(function(p){return best(p,r.parts)===l;}).length;
+      return c?'<span class="'+LVC[l]+'" style="width:'+(c/total*100)+'%" data-tip="'+esc(LV[l]+": "+c)+'"></span>':"";
     }).join("");
-    return '<button class="srow" data-skill="'+esc(r.k)+'"><span class="sl">'+esc(r.s.name)+'</span><span class="st">'+seg+'</span><span class="sn"><b>'+r.ps.length+'</b> of '+total+'</span></button>';
+    var lit=merged?r.parts.map(function(k){return (S.skills[k]||{}).name;}).join(" · "):"";
+    return '<button class="srow'+(merged?' msk':'')+'" '+(merged?'data-merged="'+esc(r.k)+'"':'data-skill="'+esc(r.k)+'"')+'><span class="sl"'+(merged?' data-tip="As the postings state it: '+esc(lit)+'"':'')+'>'+esc(r.name)+'</span><span class="st">'+seg+'</span><span class="sn"><b>'+r.ps.length+'</b> of '+total+'</span></button>';
   }).join("");
 }
 var LEGEND='<div class="legend"><span><i class="lm"></i>Must-have</span><span><i class="lu"></i>Level unclear</span><span><i class="li"></i>Implied, not named</span><span><i class="ln"></i>Nice-to-have</span></div>';
@@ -220,9 +244,17 @@ function overview(L){
   dist("Coding asked","coding",L)+dist("Work model","work_model",L)+dist("Employer type","employer_type",L)+dist("Title family","title_family",L)+dist("Years asked","years_label",L)+'</div>';
 }
 function skillsTab(L){
-  var groups=["All"];Object.keys(S.skills).forEach(function(k){var g=S.skills[k].g;if(g&&groups.indexOf(g)<0)groups.push(g);});
-  var rows=skillData(L,S.group);
-  return '<section class="card"><h2>All skills</h2><p class="note">Every skill, tool and requirement recorded, including the ones a single posting asks for.</p><div class="bar" style="margin-bottom:12px">'+groups.map(function(g){return '<button class="chip'+(S.group===g?' on':'')+'" data-group="'+esc(g)+'">'+esc(g)+'</button>';}).join("")+'</div>'+LEGEND+skillRows(rows,L.length)+'</section>';
+  var n=L.length,nlit=Object.keys(S.skills).length;
+  if(S.literal){
+    var chips=[{id:"All",name:"All"}].concat(S.groups);
+    return '<section class="card"><h2>All '+nlit+' skills as the postings state them</h2><p class="note">The literal list, before merging. Each one belongs to one merged skill in the grouped view.</p><div class="bar" style="margin-bottom:12px">'+chips.map(function(g){return '<button class="chip'+(S.group===g.id?' on':'')+'" data-group="'+esc(g.id)+'">'+esc(g.name)+'</button>';}).join("")+'</div>'+LEGEND+skillRows(skillData(L,S.group),n)+'<button class="more" data-literal="0">Back to skills by group</button></section>';
+  }
+  var rows=S.groups.map(function(g){
+    var parts=groupParts(g.id),c=L.filter(function(p){return best(p,parts);}).length,open=!!S.open[g.id];
+    return '<button class="srow grow" data-gopen="'+esc(g.id)+'" aria-expanded="'+open+'"><span class="sl"><span class="caret" aria-hidden="true">'+(open?'▾':'▸')+'</span>'+esc(g.name)+'</span><span class="st"><span class="gb" style="width:'+(n?c/n*100:0)+'%"></span></span><span class="sn"><b>'+c+'</b> of '+n+'</span></button>'+
+      (open?'<div class="gsub">'+skillRows(mergedData(L,g.id),n,true)+'</div>':'');
+  }).join("");
+  return '<section class="card"><h2>Skills by group</h2><p class="note">Groups go from core to cross-cutting. A posting counts for a group or a skill if it asks for any of its parts, at any level. Tap a group to open its skills; hover or tap a skill to see the skills it merges, as the postings state them.</p>'+LEGEND+'<div class="groups">'+rows+'</div><button class="more" data-literal="1">See all '+nlit+' skills as the postings state them</button></section>';
 }
 function rolesTab(L){
   var dm={},doms=[];
@@ -250,9 +282,13 @@ function postingsTab(L){return L.length?'<div class="posts">'+L.slice().reverse(
 function postModal(n){
   var p=S.postings.filter(function(x){return String(x.n)===String(n);})[0];if(!p)return "";
   function fact(l,v){return v==null||v===""?"":'<div><span>'+esc(l)+'</span>'+esc(v)+'</div>';}
+  /* Skills shown merged, in group order, at the strongest level asked; the literal wording is on hover. */
   var byL={m:[],u:[],i:[],n:[]};
-  Object.keys(p.skills||{}).forEach(function(k){(byL[p.skills[k]]||byL.u).push(k);});
-  var sk=["m","u","i","n"].map(function(l){return byL[l].length?'<div class="sec"><h4>'+LV[l]+'</h4><ul class="plain">'+byL[l].map(function(k){return '<li><button data-skill="'+esc(k)+'">'+esc((S.skills[k]||{}).name||k)+'</button></li>';}).join("")+'</ul></div>':"";}).join("");
+  Object.keys(S.merged).forEach(function(m){
+    var parts=(S.parts[m]||[]).filter(function(k){return p.skills&&p.skills[k];});
+    if(parts.length)byL[best(p,parts)].push('<li><button data-merged="'+esc(m)+'" data-tip="As the posting states it: '+esc(parts.map(function(k){return S.skills[k].name;}).join(" · "))+'">'+esc(S.merged[m].name)+'</button></li>');
+  });
+  var sk=["m","u","i","n"].map(function(l){return byL[l].length?'<div class="sec"><h4>'+LV[l]+'</h4><ul class="plain">'+byL[l].join("")+'</ul></div>':"";}).join("");
   return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Posting '+p.n+'"><button class="x" data-close="1">Close</button><div><div class="num">#'+nn(p)+' · seen '+esc(p.date_seen)+'</div><h2>'+esc(p.title)+'</h2><div>'+esc(p.employer_type)+'</div></div>'+
   '<p style="margin:0">'+esc(p.body)+'</p>'+
   '<div class="facts">'+fact("Path",p.path)+fact("Location",p.location)+fact("Work model",p.work_model)+fact("Employment",p.employment)+fact("Seniority",p.seniority)+fact("Years asked",p.years_label)+fact("Degree filter",p.degree||"none")+fact("Profile",p.profile+(p.profile_note?" ("+p.profile_note+")":""))+fact("Coding",p.coding+((p.languages||[]).length?" ("+p.languages.join(", ")+")":""))+fact("Technical load",p.tech_load)+fact("Voice or text",p.voice_text)+fact("Origin · size",(p.origin||"not stated")+" · "+(p.size||"not stated"))+fact("Posted",p.age+(p.repost?" (repost)":""))+fact("Applicants when seen",p.applicants+(p.closed?" · closed":""))+fact("Posting language",p.lang)+'</div>'+
@@ -266,8 +302,16 @@ function postModal(n){
 function skillModal(k){
   var s=S.skills[k];if(!s)return "";
   var ps=S.postings.filter(function(p){return p.skills&&p.skills[k];});
-  return '<div class="sheet" role="dialog" aria-modal="true"><button class="x" data-close="1">Close</button><div><div class="num">'+esc(s.g)+' · '+esc(s.type||"")+'</div><h2>'+esc(s.name)+'</h2><div>Asked in '+ps.length+' of '+S.postings.length+' postings</div></div>'+(s.note?'<p style="margin:0" class="note">'+esc(s.note)+'</p>':"")+
+  var m=S.merged[s.parent];
+  return '<div class="sheet" role="dialog" aria-modal="true"><button class="x" data-close="1">Close</button><div><div class="num">'+esc(groupName(groupOf(k)))+(m?' · part of <button class="lnk" data-merged="'+esc(s.parent)+'">'+esc(m.name)+'</button>':'')+'</div><h2>'+esc(s.name)+'</h2><div>Asked in '+ps.length+' of '+S.postings.length+' postings</div></div>'+(s.note?'<p style="margin:0" class="note">'+esc(s.note)+'</p>':"")+
   '<ul class="plain">'+ps.map(function(p){return '<li><button data-post="'+p.n+'">#'+nn(p)+' '+esc(p.title)+'</button><span class="pill">'+LV[p.skills[k]]+'</span></li>';}).join("")+'</ul></div>';
+}
+function mergedModal(m){
+  var M=S.merged[m];if(!M)return "";
+  var parts=S.parts[m]||[],ps=S.postings.filter(function(p){return best(p,parts);});
+  return '<div class="sheet" role="dialog" aria-modal="true"><button class="x" data-close="1">Close</button><div><div class="num">'+esc(groupName(M.group))+'</div><h2>'+esc(M.name)+'</h2><div>Asked in '+ps.length+' of '+S.postings.length+' postings</div></div>'+
+  '<div class="sec"><h4>Merges these skills, as the postings state them</h4><ul class="plain">'+parts.map(function(k){var c=S.postings.filter(function(p){return p.skills&&p.skills[k];}).length;return '<li><button data-skill="'+esc(k)+'">'+esc(S.skills[k].name)+'</button><span class="num">'+c+'</span></li>';}).join("")+'</ul></div>'+
+  '<div class="sec"><h4>Postings</h4><ul class="plain">'+ps.map(function(p){return '<li><button data-post="'+p.n+'">#'+nn(p)+' '+esc(p.title)+'</button><span class="pill">'+LV[best(p,parts)]+'</span></li>';}).join("")+'</ul></div></div>';
 }
 function toolModal(t){
   var ps=S.postings.filter(function(p){return (p.tools||[]).indexOf(t)>=0;});
@@ -275,7 +319,7 @@ function toolModal(t){
 }
 function renderModal(){
   var m=S.modal,h="";
-  if(m){h=m.t==="post"?postModal(m.v):m.t==="skill"?skillModal(m.v):toolModal(m.v);}
+  if(m){h=m.t==="post"?postModal(m.v):m.t==="skill"?skillModal(m.v):m.t==="merged"?mergedModal(m.v):toolModal(m.v);}
   $("modal").innerHTML=h?'<div class="modal" data-backdrop="1">'+h+'</div>':"";
   if(h){var x=$("modal").querySelector(".x");if(x)x.focus();}
 }
@@ -297,12 +341,15 @@ function render(){
 function setTab(t){S.tab=t;try{history.replaceState(null,"","#"+t);}catch(e){location.hash=t;}render();window.scrollTo(0,0);}
 
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-close],[data-backdrop],[data-post],[data-skill],[data-tool],[data-tab],[data-fk],[data-clear],[data-group]");
+  var t=e.target.closest("[data-close],[data-backdrop],[data-post],[data-skill],[data-merged],[data-tool],[data-tab],[data-fk],[data-clear],[data-group],[data-gopen],[data-literal]");
   if(!t)return;
   var d=t.dataset;
   if(d.close){S.modal=null;renderModal();return;}
   if(d.post){S.modal={t:"post",v:d.post};renderModal();return;}
   if(d.skill){S.modal={t:"skill",v:d.skill};renderModal();return;}
+  if(d.merged){S.modal={t:"merged",v:d.merged};renderModal();return;}
+  if(d.gopen){S.open[d.gopen]=!S.open[d.gopen];render();return;}
+  if(d.literal){S.literal=d.literal==="1";S.group="All";render();return;}
   if(d.tool){S.modal={t:"tool",v:d.tool};renderModal();return;}
   if(d.backdrop){if(e.target===t){S.modal=null;renderModal();}return;}
   if(d.tab){setTab(d.tab);return;}
@@ -332,6 +379,10 @@ render();
     var posts=await r[0].json(),cat=await r[1].json();
     S.postings=posts.filter(function(p){return p&&p.n!=null;}).sort(function(a,b){return a.n-b.n;});
     S.skills=(cat&&cat.items)||{};
+    S.groups=(cat&&cat.groups)||[];
+    S.merged=(cat&&cat.merged)||{};
+    /* parts: for each merged skill, the literal skills that name it as parent */
+    Object.keys(S.skills).forEach(function(k){var m=S.skills[k].parent;(S.parts[m]=S.parts[m]||[]).push(k);});
     S.state="ready";
   }catch(err){
     console.error("Data could not be loaded:",err);
