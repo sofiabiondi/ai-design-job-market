@@ -127,18 +127,33 @@ button.lnk:hover{text-decoration:underline}
 .fig b{display:block;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
 .fig b small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--muted)}
 .fig span{display:block;color:var(--muted);font-size:13px;margin-top:6px}
+/* Role fusion: Venn on top, centred and smaller than the card; four family columns below, with clear space between. */
+.vwrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 32px}
+.venn{width:100%;max-width:340px;height:auto;overflow:visible}
+.vc{fill-opacity:.16;stroke-width:1.5;stroke-opacity:.7}
+.vd{fill:var(--f-pd);stroke:var(--f-pd)}.ve{fill:var(--f-eng);stroke:var(--f-eng)}.vk{fill:var(--f-cons);stroke:var(--f-cons)}
+.va{font-family:var(--body);font-size:14px;font-weight:600;fill:var(--ink)}
+.vn{font-family:var(--mono);font-size:19px;font-weight:500;fill:var(--ink)}
+.vn.zero{fill:var(--muted);opacity:.5;font-size:15px}
+.vr{cursor:pointer;outline:none}
+.vring{fill:var(--surface);fill-opacity:0;stroke:none}
+.vr:hover .vring,.vr.hot .vring,.vr:focus-visible .vring{fill-opacity:.85;stroke:var(--ink);stroke-width:1.2}
+.vr.sel .vring{fill:var(--surface);fill-opacity:.9;stroke:var(--mark);stroke-width:3}
+.fcols{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:640px){.fcols{grid-template-columns:repeat(2,1fr)}}
+.fcol h3{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 8px}
+.fcol h3 i{width:12px;height:12px;border-radius:3px;flex:none}
+.pbox{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:100%;padding:8px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:13px;line-height:1.3;transition:opacity .15s}
+.pbox:hover{border-color:var(--accent)}
+.pbox .pt{flex-basis:100%}
+.pbox .flag-mark{margin-left:auto}
+.pbox.dim{opacity:.28}
 .more{display:inline-block;margin-top:10px;color:var(--accent);font-weight:500;font-size:14px}
 .more:hover{text-decoration:underline}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:600;color:var(--muted);font-size:12px}
-table.mx th.v{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;vertical-align:bottom;padding:8px 4px;height:230px;font-weight:500}
-table.mx{width:auto;min-width:min(100%,560px)}
-table.mx td.c{text-align:center;padding:6px 4px;width:30px}
-table.mx td.c i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--lv-u)}
-table.mx td.c i.first{background:var(--lv-m);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--lv-m)}
-table.mx tr.tot td{font-family:var(--mono);color:var(--muted);border-bottom:0}
 tr.click{cursor:pointer}tr.click:hover{background:var(--accent-soft)}
 .num{font-family:var(--mono);color:var(--muted);white-space:nowrap}
 .posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
@@ -195,7 +210,7 @@ footer{color:var(--muted);font-size:12.5px;max-width:80ch}
 (function(){
 "use strict";
 /* S holds everything the page knows: the postings, the skills catalogue, and what the reader has selected. */
-var S={postings:[],skills:{},groups:[],merged:{},parts:{},open:{},literal:false,filters:{},tab:"overview",group:"All",loaded:false,state:"loading",modal:null};
+var S={postings:[],skills:{},groups:[],merged:{},parts:{},open:{},literal:false,region:null,filters:{},tab:"overview",group:"All",loaded:false,state:"loading",modal:null};
 var LV={m:"Must-have",u:"Level unclear",i:"Implied, not named",n:"Nice-to-have"};
 var LVC={m:"lm",u:"lu",i:"li",n:"ln"};
 var CDL={yes:"Yes",partly:"Partly",no:"No"};          /* labels for cd_named */
@@ -353,13 +368,38 @@ function groupRows(L){
       (open?'<div class="gsub">'+skillRows(mergedData(L,g.id),n,true)+'</div>':'');
   }).join("")+'</div>';
 }
+/* Role fusion: a Venn of three areas joined with the four career-path families.
+   A posting's region is the set of areas its role families fall in: D = Design, E = Engineering, C = Consulting. */
+function regionOf(p){var a=areasOf(p);return ["Design","Engineering","Consulting"].filter(function(x){return a.indexOf(x)>=0;}).map(function(x){return x[0];}).join("");}
+var REG=[  /* region key, label for screen readers, number position in the SVG */
+  ["D","Design only",92,104],["E","Engineering only",268,104],["C","Consulting only",180,268],
+  ["DE","Design and engineering",180,84],["DC","Design and consulting",124,192],["EC","Engineering and consulting",236,192],
+  ["DEC","All three",180,152]];
+function fusion(L){
+  var by={};L.forEach(function(p){var r=regionOf(p);(by[r]=by[r]||[]).push(p);});
+  var sel=S.region;
+  var venn='<svg class="venn" viewBox="0 0 360 340" role="group" aria-label="Venn diagram of design, engineering and consulting">'+
+    '<circle class="vc vd" cx="130" cy="122" r="96"/><circle class="vc ve" cx="230" cy="122" r="96"/><circle class="vc vk" cx="180" cy="208" r="96"/>'+
+    '<text class="va" x="40" y="22" text-anchor="start">Design</text><text class="va" x="320" y="22" text-anchor="end">Engineering</text><text class="va" x="180" y="334" text-anchor="middle">Consulting</text>'+
+    REG.map(function(r){var c=(by[r[0]]||[]).length;
+      if(!c)return '<text class="vn zero" x="'+r[2]+'" y="'+(r[3]+7)+'" text-anchor="middle" aria-hidden="true">0</text>';
+      return '<g class="vr'+(sel===r[0]?' sel':'')+'" data-reg="'+r[0]+'" tabindex="0" role="button" aria-pressed="'+(sel===r[0])+'" aria-label="'+r[1]+': '+c+' postings"><circle class="vring" cx="'+r[2]+'" cy="'+r[3]+'" r="19"/><text class="vn" x="'+r[2]+'" y="'+(r[3]+7)+'" text-anchor="middle">'+c+'</text></g>';
+    }).join("")+'</svg>';
+  var cols=FAMS.map(function(f){
+    var ps=L.filter(function(p){return p.family===f[0];});
+    return '<div class="fcol"><h3><i class="f-'+f[1]+'"></i>'+esc(f[0])+' <span class="num">'+ps.length+'</span></h3>'+ps.map(function(p){
+      var r=regionOf(p);
+      return '<button class="pbox'+(sel&&sel!==r?' dim':'')+'" data-post="'+p.n+'" data-preg="'+r+'"><span class="num">#'+nn(p)+'</span>'+(p.boundary?'<span class="flag-mark" data-tip="Boundary: between '+esc(p.family)+' and '+esc(p.boundary)+'">boundary</span>':'')+'<span class="pt">'+esc(p.title)+'</span></button>';
+    }).join("")+'</div>';
+  }).join("");
+  var out=L.filter(function(p){return !regionOf(p);}).length;
+  return '<section class="card wide fusion"><h2>Career paths and role fusion</h2><p class="note">Each posting placed by the role families it asks for, grouped into three areas. Numbers count postings; hover or tap one to see which they are. Governance, QA, media production and learning stay outside the circles.</p>'+
+    '<div class="vwrap">'+venn+(sel?'<button class="lnk" data-reg="'+sel+'">Show all</button>':'')+'</div>'+
+    (out?'<p class="note">'+out+' postings fall outside the three areas.</p>':'')+
+    '<div class="fcols">'+cols+'</div></section>';
+}
 function rolesTab(L){
-  var dm={},doms=[];
-  L.forEach(function(p){(p.domains||[]).forEach(function(d){if(!dm[d]){dm[d]=0;doms.push(d);}dm[d]++;});});
-  doms.sort(function(a,b){return dm[b]-dm[a]||a.localeCompare(b);});
-  var mx='<section class="card wide"><h2>Role fusion</h2><p class="note">Which traditional role families each posting puts into one job. The ringed dot is the main one. An analyst reading of each posting.</p><div class="scroll"><table class="mx"><thead><tr><th>Posting</th>'+doms.map(function(d){return '<th class="v">'+esc(d)+'</th>';}).join("")+'<th class="v">Families</th></tr></thead><tbody>'+
-    L.map(function(p){var ds=p.domains||[];return '<tr class="click" data-post="'+p.n+'"><td><span class="num">#'+nn(p)+'</span> '+esc(p.title_family)+'</td>'+doms.map(function(d){var i=ds.indexOf(d);return '<td class="c">'+(i<0?"":'<i class="'+(i===0?"first":"")+'" data-tip="'+esc(d)+'"></i>')+'</td>';}).join("")+'<td class="c num">'+ds.length+'</td></tr>';}).join("")+
-    '<tr class="tot"><td>Postings</td>'+doms.map(function(d){return '<td class="c">'+dm[d]+'</td>';}).join("")+'<td></td></tr></tbody></table></div></section>';
+  var mx=fusion(L);
   var tm={},tools=[];
   L.forEach(function(p){(p.tools||[]).forEach(function(t){if(!tm[t]){tm[t]=[];tools.push(t);}tm[t].push(p);});});
   tools.sort(function(a,b){return tm[b].length-tm[a].length||a.localeCompare(b);});
@@ -388,7 +428,7 @@ function postModal(n){
   var sk=["m","u","i","n"].map(function(l){return byL[l].length?'<div class="sec"><h4>'+LV[l]+'</h4><ul class="plain">'+byL[l].join("")+'</ul></div>':"";}).join("");
   return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Posting '+p.n+'"><button class="x" data-close="1">Close</button><div><div class="num">#'+nn(p)+' · seen '+esc(p.date_seen)+'</div><h2>'+esc(p.title)+'</h2><div>'+esc(p.employer_type)+'</div></div>'+
   '<p style="margin:0">'+esc(p.body)+'</p>'+
-  '<div class="facts">'+fact("Path",p.path)+fact("Location",p.location)+fact("Work model",p.work_model)+fact("Employment",p.employment)+fact("Seniority",p.seniority)+fact("Years asked",p.years_label)+fact("Degree filter",p.degree||"none")+fact("Profile",p.profile+(p.profile_note?" ("+p.profile_note+")":""))+fact("Coding",p.coding+((p.languages||[]).length?" ("+p.languages.join(", ")+")":""))+fact("Technical load",p.tech_load)+fact("Voice or text",p.voice_text)+fact("Origin · size",(p.origin||"not stated")+" · "+(p.size||"not stated"))+fact("Posted",p.age+(p.repost?" (repost)":""))+fact("Applicants when seen",p.applicants+(p.closed?" · closed":""))+fact("Posting language",p.lang)+'</div>'+
+  '<div class="facts">'+fact("Career path",(p.family||"")+(p.boundary?" (boundary with "+p.boundary+")":""))+fact("Path in detail",p.path)+fact("Location",p.location)+fact("Work model",p.work_model)+fact("Employment",p.employment)+fact("Seniority",p.seniority)+fact("Years asked",p.years_label)+fact("Degree filter",p.degree||"none")+fact("Profile",p.profile+(p.profile_note?" ("+p.profile_note+")":""))+fact("Coding",p.coding+((p.languages||[]).length?" ("+p.languages.join(", ")+")":""))+fact("Technical load",p.tech_load)+fact("Voice or text",p.voice_text)+fact("Origin · size",(p.origin||"not stated")+" · "+(p.size||"not stated"))+fact("Posted",p.age+(p.repost?" (repost)":""))+fact("Applicants when seen",p.applicants+(p.closed?" · closed":""))+fact("Posting language",p.lang)+'</div>'+
   '<div class="sec"><h4>Role families merged</h4><div class="tags">'+(p.domains||[]).map(function(d){return '<span class="tag">'+esc(d)+'</span>';}).join("")+'</div></div>'+
   ((p.tools||[]).length?'<div class="sec"><h4>Tools and platforms named</h4><div class="tags">'+p.tools.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div></div>':"")+
   sk+
@@ -438,13 +478,14 @@ function render(){
 function setTab(t){S.tab=t;try{history.replaceState(null,"","#"+t);}catch(e){location.hash=t;}render();window.scrollTo(0,0);}
 
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-close],[data-backdrop],[data-post],[data-skill],[data-merged],[data-tool],[data-tab],[data-fk],[data-clear],[data-group],[data-gopen],[data-literal]");
+  var t=e.target.closest("[data-close],[data-backdrop],[data-post],[data-skill],[data-merged],[data-reg],[data-tool],[data-tab],[data-fk],[data-clear],[data-group],[data-gopen],[data-literal]");
   if(!t)return;
   var d=t.dataset;
   if(d.close){S.modal=null;renderModal();return;}
   if(d.post){S.modal={t:"post",v:d.post};renderModal();return;}
   if(d.skill){S.modal={t:"skill",v:d.skill};renderModal();return;}
   if(d.merged){S.modal={t:"merged",v:d.merged};renderModal();return;}
+  if(d.reg){S.region=S.region===d.reg?null:d.reg;render();return;}
   if(d.gopen){S.open[d.gopen]=!S.open[d.gopen];render();return;}
   if(d.literal){S.literal=d.literal==="1";S.group="All";render();return;}
   if(d.tool){S.modal={t:"tool",v:d.tool};renderModal();return;}
@@ -454,7 +495,26 @@ document.addEventListener("click",function(e){
   if(d.group){S.group=d.group;render();return;}
   if(d.fk){if(S.filters[d.fk]===d.fv)delete S.filters[d.fk];else S.filters[d.fk]=d.fv;render();return;}
 });
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S.modal){S.modal=null;renderModal();}});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&S.modal){S.modal=null;renderModal();return;}
+  var r=e.target.closest&&e.target.closest("g[data-reg]");
+  if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();S.region=S.region===r.dataset.reg?null:r.dataset.reg;render();var g=document.querySelector('g[data-reg="'+r.dataset.reg+'"]');if(g)g.focus();}
+});
+/* Two-way highlight in Role fusion, on hover only (a tap selects instead): a Venn number dims the other postings; a posting lights its number. */
+function fusionHover(reg,from){
+  document.querySelectorAll(".pbox").forEach(function(b){b.classList.toggle("dim",from==="venn"?b.dataset.preg!==reg:(!!S.region&&b.dataset.preg!==S.region));});
+  document.querySelectorAll("g.vr").forEach(function(g){g.classList.toggle("hot",!!reg&&g.dataset.reg===reg);});
+}
+document.addEventListener("pointerover",function(e){
+  if(e.pointerType==="touch")return;
+  var v=e.target.closest("g.vr"),b=e.target.closest(".pbox");
+  if(v)fusionHover(v.dataset.reg,"venn");else if(b)fusionHover(b.dataset.preg,"post");
+});
+document.addEventListener("pointerout",function(e){
+  if(e.pointerType==="touch")return;
+  var from=e.target.closest("g.vr,.pbox"),to=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest("g.vr,.pbox");
+  if(from&&from!==to)fusionHover(null,"post");
+});
 var tip=$("tip");
 document.addEventListener("pointermove",function(e){
   var t=e.target.closest&&e.target.closest("[data-tip]");
