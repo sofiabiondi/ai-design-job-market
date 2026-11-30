@@ -13,6 +13,7 @@
   --bar:#3B2A8C;                                   /* single-series bars */
   --lv-m:#3B2A8C; --lv-u:#8B74E8; --lv-n:#DAD6EA;  /* skill levels: "wider value range" */
   --cover:#2A2152; --cover-ink:#F3F1FA; --cover-muted:#C9C6DA;
+  --f-pd:#3B2A8C; --f-ux:#A99BF0; --f-eng:#4A72D9; --f-cons:#9AA3B5;  /* career-path families */
   --title:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --display:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
   --body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -28,6 +29,7 @@
     --bar:#BBAAFF;
     --lv-m:#C9BCFF; --lv-u:#7D68D8; --lv-n:#4A4766;
     --cover:#2B2260; --cover-ink:#F3F1FA; --cover-muted:#C9C6DA;
+    --f-pd:#9C86FF; --f-ux:#D2C9FF; --f-eng:#6F95FF; --f-cons:#8A93A8;
     --shadow:0 1px 2px rgba(0,0,0,.4);
   }
 }
@@ -101,6 +103,29 @@ button.lnk:hover{text-decoration:underline}
   .srow{grid-template-columns:1fr 64px}.srow .sl{grid-column:1/-1}
   .drow{grid-template-columns:1fr 26px}.drow .dl{grid-column:1/-1}
 }
+/* Overview hubs */
+.grid.ov{margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.tiles.k4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:640px){.tiles.k4{grid-template-columns:repeat(2,1fr)}}
+.hub h3{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 6px}
+.hub h3:first-of-type{margin-top:4px}
+.stk{display:flex;gap:2px;height:18px}
+.stk span{display:block;height:100%}
+.stk span:first-child{border-radius:4px 0 0 4px}.stk span:last-child{border-radius:0 4px 4px 0}
+.stk-l{margin:6px 0 0}.stk-l b{color:var(--ink);font-family:var(--mono);font-weight:500}
+.lx{background:transparent;outline:1px dashed var(--muted);outline-offset:-1px}
+.fams{display:flex;flex-direction:column;gap:2px}
+.frow{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:7px 6px;border-radius:6px;width:100%}
+.frow:hover,.frow.on{background:var(--accent-soft)}
+.frow i{width:14px;height:14px;border-radius:3px}
+.frow b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+.f-pd{background:var(--f-pd)}.f-ux{background:var(--f-ux)}.f-eng{background:var(--f-eng)}.f-cons{background:var(--f-cons)}
+.line{margin:14px 0 0;font-size:14px}
+.line .num{font-size:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px;margin-top:14px}
+.fig b{display:block;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.fig b small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--muted)}
+.fig span{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 .more{display:inline-block;margin-top:10px;color:var(--accent);font-weight:500;font-size:14px}
 .more:hover{text-decoration:underline}
 .scroll{overflow-x:auto}
@@ -174,7 +199,7 @@ var LV={m:"Must-have",u:"Level unclear",i:"Implied, not named",n:"Nice-to-have"}
 var LVC={m:"lm",u:"lu",i:"li",n:"ln"};
 var CDL={yes:"Yes",partly:"Partly",no:"No"};          /* labels for cd_named */
 var CDC={yes:" v",partly:" b",no:""};                 /* same colour scale as skill levels: violet, blue, grey */
-var FL={path:"Path",coding:"Coding",work_model:"Work model",employer_type:"Employer",title_family:"Title family",origin:"Company origin",profile:"Profile",years_label:"Years asked",lang:"Posting language",employment:"Employment"};
+var FL={family:"Career path",path:"Path",coding:"Coding",work_model:"Work model",employer_type:"Employer",title_family:"Title family",origin:"Company origin",profile:"Profile",years_label:"Years asked",lang:"Posting language",employment:"Employment"};
 var TABS=[["overview","Overview"],["skills","Skills"],["roles","Roles"],["postings","Postings"]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function $(id){return document.getElementById(id);}
@@ -230,18 +255,85 @@ var LEGEND='<div class="legend"><span><i class="lm"></i>Must-have</span><span><i
 
 /* key=true marks the key datum of the row; the label also carries a hover and screen-reader text, so it does not rely on colour alone. */
 function tile(v,of,label,key){return '<div class="tile'+(key?' key':'')+'">'+(key?'<span class="flag-mark" title="Key finding" aria-label="Key finding">key</span>':'')+'<b>'+v+(of!=null?'<small>of '+of+'</small>':'')+'</b><span>'+esc(label)+'</span></div>';}
+/* Career-path families, in order of size in the first 18 postings; colours in CSS (--f-*). */
+var FAMS=[["Product design","pd"],["AI engineering","eng"],["UX","ux"],["AI consulting","cons"]];
+/* Role families (domains) grouped into the three Role fusion areas. Families not listed stay outside the circles. */
+var AREA={"UX research and strategy":"Design","UI/visual design":"Design","conversation/agent design":"Design","content and UX writing":"Design","localization":"Design",
+  "software/AI engineering":"Engineering","front-end development":"Engineering","data and analytics":"Engineering",
+  "consulting and business analysis":"Consulting","delivery/project management":"Consulting","sales and commercial":"Consulting","customer success and support":"Consulting"};
+function areasOf(p){var a=[];(p.domains||[]).forEach(function(d){var x=AREA[d];if(x&&a.indexOf(x)<0)a.push(x);});return a;}
+function cnt(L,f){return L.filter(f).length;}
+/* Applicants and posting age are free text ("100+ clicked apply", "about 17 hours"): read the number from them. */
+function applicants(p){var m=String(p.applicants||"").match(/\d+/);return m?+m[0]:0;}
+function ageDays(p){var s=String(p.age||""),m=s.match(/(\d+)\s*(hour|day|week|month)/);if(!m)return null;return +m[1]*{hour:1/24,day:1,week:7,month:30}[m[2]];}
+var DEMAND_DAYS=2;  /* "100+ applicants within N days": N to review with the full dataset */
+/* One stacked bar: segments in a fixed order, legend with counts under it. */
+function stack(segs,n){
+  return '<div class="stk" role="img" aria-label="'+esc(segs.map(function(s){return s[0]+" "+s[1];}).join(", "))+'">'+segs.map(function(s){return s[1]?'<span class="'+s[2]+'" style="width:'+(s[1]/n*100)+'%" data-tip="'+esc(s[0]+": "+s[1]+(s[3]?" ("+s[3]+")":""))+'"></span>':"";}).join("")+'</div>'+
+    '<div class="legend stk-l">'+segs.map(function(s){return '<span><i class="'+s[2]+'"></i>'+esc(s[0])+' <b>'+s[1]+'</b></span>';}).join("")+'</div>';
+}
+function ids(L){return L.map(tag).join(" · ");}
+function bars(items,n){
+  return '<div class="dist">'+items.map(function(it){return '<div class="drow" data-tip="'+esc(it[2]||"")+'"><span class="dl">'+esc(it[0])+'</span><span class="dt"><span class="db" style="width:'+(n?it[1]/n*100:0)+'%"></span></span><span class="dn">'+it[1]+'</span></div>';}).join("")+'</div>';
+}
+function fig(v,n,label,tip){return '<div class="fig"'+(tip?' data-tip="'+esc(tip)+'"':'')+'><b>'+v+(n!=null?'<small> / '+n+'</small>':'')+'</b><span>'+esc(label)+'</span></div>';}
+function hub(title,summary,body,link,cls){return '<section class="card hub'+(cls?' '+cls:'')+'"><h2>'+esc(title)+'</h2><p class="note">'+summary+'</p>'+body+(link?'<button class="more" data-tab="'+link[0]+'">'+esc(link[1])+' →</button>':'')+'</section>';}
+
 function overview(L){
   var n=L.length;
-  var cd=L.filter(function(p){return /conversation(al)?\s+designer/i.test(p.title);}).length;
-  var craft=L.filter(function(p){return p.skills&&(p.skills.conv_design||p.skills.prompt_eval);}).length;
-  var code=L.filter(function(p){return p.coding&&p.coding!=="none";}).length;
-  var remote=L.filter(function(p){return /^remote/.test(p.work_model||"");}).length;
-  var fus=L.filter(function(p){return (p.domains||[]).length>=3;}).length;
-  var rows=skillData(L);
-  return '<div class="tiles">'+tile(n,null,"postings in this view")+tile(cd,n,"titled Conversation Designer",true)+tile(craft,n,"ask for conversation design or prompt and evaluation skills")+tile(code,n,"ask for code at some level")+tile(fus,n,"merge 3 or more role families")+tile(remote,n,"remote or remote-first")+'</div>'+
-  '<div class="grid" style="margin-top:14px"><section class="card wide" id="top-skills"><h2>Most requested skills</h2><p class="note">Bar length is the number of postings that ask for the skill. Tap a row to see which ones.</p>'+LEGEND+skillRows(rows.slice(0,12),n)+'<button class="more" data-tab="skills">See all '+rows.length+' skills</button></section>'+
-  dist("Career paths","path",L,"Defined by the work the role does. Tap a row to filter the whole page.")+
-  dist("Coding asked","coding",L)+dist("Work model","work_model",L)+dist("Employer type","employer_type",L)+dist("Title family","title_family",L)+dist("Years asked","years_label",L)+'</div>';
+  if(!n)return '<div class="empty">No postings match these filters.</div>';
+  var cdT=L.filter(function(p){return /conversation(al)?\s+designer/i.test(p.title);});
+  var gap=L.filter(function(p){return (p.gaps||[]).length;});
+  var code=L.filter(function(p){return p.coding&&p.coding!=="none";});
+  var y5=L.filter(function(p){return p.years>=5;});
+  var tiles='<div class="tiles k4">'+
+    tile(cdT.length,n,"titled Conversation Designer",true)+
+    tile(gap.length,n,"titles don't tell the whole story")+
+    tile(code.length,n,"ask for code at some level")+
+    tile(y5.length,n,"ask for 5+ years")+'</div>';
+
+  /* What they ask for: the entry barriers */
+  var y3=cnt(L,function(p){return p.years>=3&&p.years<5;}),yj=cnt(L,function(p){return /junior/.test(p.years_label||"");}),yn=n-y5.length-y3-yj;
+  var cm=cnt(L,function(p){return p.coding==="mandatory";}),cb=cnt(L,function(p){return p.coding==="basic";});
+  var tf=[["Designer",["Designer"]],["Engineer / Analyst",["Engineer","Analyst"]],["Strategist / Consultant",["Strategist","Consultant"]],["Specialist",["Specialist"]]].map(function(t){
+    var ps=L.filter(function(p){return t[1].indexOf(p.title_family)>=0;});return [t[0],ps.length,ids(ps)];
+  }).filter(function(t){return t[1];});
+  var ask=hub("What they ask for","The entry barriers: experience, code and the job title itself.",
+    '<h3>Years asked</h3>'+stack([["5+",y5.length,"lm"],["3+",y3,"lu"],["Junior",yj,"ln"],["Not stated",yn,"lx"]],n)+
+    '<h3>Coding asked</h3>'+stack([["Production code",cm,"lm"],["Basic or prototyping",cb,"lu"],["None",n-cm-cb,"ln"]],n)+
+    '<h3>Title family</h3>'+bars(tf,n),["roles","Title versus body, in Roles"]);
+
+  /* Career paths and role fusion */
+  var fam=FAMS.map(function(f){var ps=L.filter(function(p){return p.family===f[0];});return '<button class="frow'+(S.filters.family===f[0]?' on':'')+'" data-fk="family" data-fv="'+esc(f[0])+'" data-tip="'+esc(ids(ps))+'"><i class="f-'+f[1]+'"></i><span>'+esc(f[0])+'</span><b>'+ps.length+'</b></button>';}).join("");
+  var fused=cnt(L,function(p){return areasOf(p).length>=2;});
+  var paths=hub("Career paths and role fusion","Four families of career path. Tap one to filter the page.",
+    '<div class="fams">'+fam+'</div><p class="line"><b>'+fused+' of '+n+'</b> combine two or more of design, engineering and consulting.</p>',["roles","Role fusion, in Roles"]);
+
+  /* Skills by group, plus the most named tools */
+  var tm={};L.forEach(function(p){(p.tools||[]).forEach(function(t){tm[t]=(tm[t]||0)+1;});});
+  var top=Object.keys(tm).filter(function(t){return tm[t]>=4;}).sort(function(a,b){return tm[b]-tm[a]||a.localeCompare(b);});
+  var skills=hub("Skills by group","Groups go from core to cross-cutting. Tap a group to open its skills.",
+    LEGEND+groupRows(L)+(top.length?'<p class="line">Most named tools: '+top.map(function(t){return '<button class="lnk" data-tool="'+esc(t)+'">'+esc(t)+'</button> <span class="num">'+tm[t]+'</span>';}).join(" · ")+'</p>':''),["skills","All skills and tools, in Skills"],"wide");
+
+  /* Work conditions */
+  var wr=cnt(L,function(p){return /^remote/.test(p.work_model||"");}),wh=cnt(L,function(p){return p.work_model==="hybrid";});
+  var sal=L.filter(function(p){return p.salary_stated;}),ben=L.filter(function(p){return p.benefits==="listed";});
+  var ft=L.filter(function(p){return p.employment==="full-time";});
+  var ar=L.filter(function(p){return /Argentina|Buenos Aires|Ramos Mej/i.test(p.location||"")&&!/Brazil|Latin America/i.test(p.location||"");});
+  var bt={};L.forEach(function(p){(p.benefit_types||[]).forEach(function(b){bt[b]=(bt[b]||0)+1;});});
+  var btl=Object.keys(bt).sort(function(a,b){return bt[b]-bt[a]||a.localeCompare(b);});
+  var work=hub("Work conditions","Where and how the job is done, and what the posting offers.",
+    '<h3>Work model</h3>'+stack([["Remote",wr,"lm"],["Hybrid",wh,"lu"],["On-site",n-wr-wh,"ln"]],n)+
+    '<div class="figs">'+fig(sal.length,n,"state a salary",ids(sal))+fig(ben.length,n,"list concrete benefits",ids(ben))+fig(ft.length,n,"full-time, open-ended",ids(ft))+fig(ar.length,n,"based in Argentina",ids(ar))+'</div>'+
+    (btl.length?'<p class="line">Most common benefits: '+btl.map(function(b){return esc(b)+' <span class="num">'+bt[b]+'</span>';}).join(" · ")+'</p>':''),["postings","Every posting, in Postings"]);
+
+  /* Posting demand, last: a snapshot, not a measure */
+  var a100=L.filter(function(p){return applicants(p)>=100;}),rep=L.filter(function(p){return p.repost;});
+  var fast=a100.filter(function(p){var d=ageDays(p);return d!=null&&d<=DEMAND_DAYS;});
+  var demand=hub("Posting demand","A snapshot from the day each posting was seen.",
+    '<div class="figs">'+fig(a100.length,n,"had 100+ applicants",ids(a100))+fig(rep.length,n,"were reposted",ids(rep))+fig(fast.length,n,"reached 100+ applicants within "+DEMAND_DAYS+" days",ids(fast))+'</div>',null);
+
+  return tiles+'<div class="grid ov">'+ask+paths+skills+work+demand+'</div>';
 }
 function skillsTab(L){
   var n=L.length,nlit=Object.keys(S.skills).length;
@@ -249,12 +341,16 @@ function skillsTab(L){
     var chips=[{id:"All",name:"All"}].concat(S.groups);
     return '<section class="card"><h2>All '+nlit+' skills as the postings state them</h2><p class="note">The literal list, before merging. Each one belongs to one merged skill in the grouped view.</p><div class="bar" style="margin-bottom:12px">'+chips.map(function(g){return '<button class="chip'+(S.group===g.id?' on':'')+'" data-group="'+esc(g.id)+'">'+esc(g.name)+'</button>';}).join("")+'</div>'+LEGEND+skillRows(skillData(L,S.group),n)+'<button class="more" data-literal="0">Back to skills by group</button></section>';
   }
-  var rows=S.groups.map(function(g){
+  return '<section class="card"><h2>Skills by group</h2><p class="note">Groups go from core to cross-cutting. A posting counts for a group or a skill if it asks for any of its parts, at any level. Tap a group to open its skills; hover or tap a skill to see the skills it merges, as the postings state them.</p>'+LEGEND+groupRows(L)+'<button class="more" data-literal="1">See all '+nlit+' skills as the postings state them</button></section>';
+}
+/* The 12 groups in their fixed order; an open group shows its merged skills. Used in the Overview and the Skills tab. */
+function groupRows(L){
+  var n=L.length;
+  return '<div class="groups">'+S.groups.map(function(g){
     var parts=groupParts(g.id),c=L.filter(function(p){return best(p,parts);}).length,open=!!S.open[g.id];
     return '<button class="srow grow" data-gopen="'+esc(g.id)+'" aria-expanded="'+open+'"><span class="sl"><span class="caret" aria-hidden="true">'+(open?'▾':'▸')+'</span>'+esc(g.name)+'</span><span class="st"><span class="gb" style="width:'+(n?c/n*100:0)+'%"></span></span><span class="sn"><b>'+c+'</b> of '+n+'</span></button>'+
       (open?'<div class="gsub">'+skillRows(mergedData(L,g.id),n,true)+'</div>':'');
-  }).join("");
-  return '<section class="card"><h2>Skills by group</h2><p class="note">Groups go from core to cross-cutting. A posting counts for a group or a skill if it asks for any of its parts, at any level. Tap a group to open its skills; hover or tap a skill to see the skills it merges, as the postings state them.</p>'+LEGEND+'<div class="groups">'+rows+'</div><button class="more" data-literal="1">See all '+nlit+' skills as the postings state them</button></section>';
+  }).join("")+'</div>';
 }
 function rolesTab(L){
   var dm={},doms=[];
