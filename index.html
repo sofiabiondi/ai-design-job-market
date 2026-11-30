@@ -4,30 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conversation Design Job Map</title>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: a clipped-job-ad desk. Cool paper, ink blue, highlighter marks on the numbers that matter; cards are the clippings. */
+/* Brand round 2. One emphasis per element: dark (--cover) marks a whole zone, marigold (--mark) marks small points only. */
 :root{
-  --bg:#F5F3FB; --surface:#FCFBFF; --ink:#2A2152; --muted:#4A3F7A; --line:#E1DEEE;
-  --accent:#6E4FD8; --accent-soft:#ECE7FB; --mark:#FCA655;
-  --lv-m:#6E4FD8; --lv-u:#9DB4F5; --lv-n:#C8CAD6;
-  --serif:"Instrument Serif",Georgia,serif;
+  --bg:#F1F1F4; --surface:#FFFFFF; --ink:#2A2152; --muted:#4A4660; --line:#E0E0E7;
+  --accent:#6E4FD8; --accent-soft:#ECE7FB; --mark:#FCA655; --mark-ink:#4A2405;
+  --bar:#3B2A8C;                                   /* single-series bars */
+  --lv-m:#3B2A8C; --lv-u:#8B74E8; --lv-n:#DAD6EA;  /* skill levels: "wider value range" */
+  --cover:#2A2152; --cover-ink:#F3F1FA; --cover-muted:#C9C6DA;
+  --title:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --display:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
   --body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"Geist Mono",ui-monospace,Menlo,monospace;
   --shadow:0 1px 2px rgba(20,32,43,.06),0 6px 20px rgba(20,32,43,.05);
 }
-/* Dark mode ("Midnight and silver"): used when the visitor's device is set to dark. */
+/* Dark mode ("Midnight and silver"): used when the visitor's device is set to dark. Round 2 values not tested in Chat yet. */
 @media (prefers-color-scheme: dark){
   :root{
     color-scheme:dark;
     --bg:#16132B; --surface:#1F1B3A; --ink:#E8E6F2; --muted:#B9BCCB; --line:#332E55;
-    --accent:#BBAAFF; --accent-soft:#2A2452; --mark:#FCA655;
-    --lv-m:#BBAAFF; --lv-u:#7F9CFF; --lv-n:#6B6E80;
+    --accent:#BBAAFF; --accent-soft:#2A2452;
+    --bar:#BBAAFF;
+    --lv-m:#C9BCFF; --lv-u:#7D68D8; --lv-n:#4A4766;
+    --cover:#2B2260; --cover-ink:#F3F1FA; --cover-muted:#C9C6DA;
     --shadow:0 1px 2px rgba(0,0,0,.4);
   }
-  /* On dark, the bright marigold goes as a thin line under the words instead of a highlighter behind them. */
-  :root h1 mark,:root .tile b mark,:root .sum mark{background:linear-gradient(transparent 86%,var(--mark) 86%)}
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -35,11 +37,12 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:18px}
-header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
-h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
-h1 mark,.tile b mark,.sum mark{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit;padding:0 .08em}
-.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
-.status{font-family:var(--mono);font-size:12px;color:var(--muted)}
+/* Dark cover: the header is the one dark zone of the page. */
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;background:var(--cover);color:var(--cover-ink);border-radius:12px;padding:26px 24px 24px}
+.kicker{display:inline-block;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.04em;background:var(--mark);color:var(--mark-ink);padding:2px 9px;border-radius:999px;margin:0 0 14px}
+h1{font-family:var(--title);font-weight:600;font-size:34px;line-height:1.1;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--cover-muted);margin:8px 0 0;max-width:60ch}
+.status{font-family:var(--mono);font-size:12px;color:var(--cover-muted)}
 nav.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 nav.tabs button{padding:9px 14px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 nav.tabs button.on{color:var(--ink);border-color:var(--accent)}
@@ -56,6 +59,11 @@ button.chip:hover{border-color:var(--accent)}
 .tile b{display:block;font-family:var(--display);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
 .tile b small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--muted);margin-left:6px}
 .tile span{display:block;color:var(--muted);font-size:13px;margin-top:8px}
+/* Key tile: a 4px marigold top line and a small marigold label. Marigold labels mean "look here". */
+.tile{position:relative}
+.tile.key{border-top:4px solid var(--mark);padding-top:11px}
+.flag-mark{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.04em;background:var(--mark);color:var(--mark-ink);padding:1px 8px;border-radius:999px;line-height:1.5}
+.tile .flag-mark{position:absolute;top:10px;right:10px;margin:0;color:var(--mark-ink);font-size:10.5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:var(--shadow);min-width:0}
 .card.wide{grid-column:1/-1}
@@ -68,7 +76,7 @@ h3{font-family:var(--display);font-size:16px;margin:0 0 10px}
 .drow.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
 .dl{font-size:13px;overflow-wrap:anywhere}
 .dt{height:10px;display:block}
-.db{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:3px}
+.db{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:3px}
 .dn{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:0 0 10px}
 .legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
@@ -136,7 +144,8 @@ footer{color:var(--muted);font-size:12.5px;max-width:80ch}
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Conversation Design <mark>Job Map</mark></h1>
+      <p class="kicker">LinkedIn study · 2026</p>
+      <h1>Conversation Design Job Map</h1>
       <p class="sub">What LinkedIn postings near conversation design, conversational AI and UX ask for: skills, tools, and the role families they merge.</p>
     </div>
     <div class="status" id="status">Loading</div>
@@ -195,7 +204,8 @@ function skillRows(rows,total){
 }
 var LEGEND='<div class="legend"><span><i class="lm"></i>Must-have</span><span><i class="lu"></i>Level unclear</span><span><i class="li"></i>Implied, not named</span><span><i class="ln"></i>Nice-to-have</span></div>';
 
-function tile(v,of,label,hl){return '<div class="tile"><b>'+(hl?'<mark>'+v+'</mark>':v)+(of!=null?'<small>of '+of+'</small>':'')+'</b><span>'+esc(label)+'</span></div>';}
+/* key=true marks the key datum of the row; the label also carries a hover and screen-reader text, so it does not rely on colour alone. */
+function tile(v,of,label,key){return '<div class="tile'+(key?' key':'')+'">'+(key?'<span class="flag-mark" title="Key finding" aria-label="Key finding">key</span>':'')+'<b>'+v+(of!=null?'<small>of '+of+'</small>':'')+'</b><span>'+esc(label)+'</span></div>';}
 function overview(L){
   var n=L.length;
   var cd=L.filter(function(p){return /conversation(al)?\s+designer/i.test(p.title);}).length;
@@ -226,7 +236,7 @@ function rolesTab(L){
   tools.sort(function(a,b){return tm[b].length-tm[a].length||a.localeCompare(b);});
   var tl='<section class="card wide"><h2>Tools and platforms named</h2><p class="note">Named anywhere in the posting, required or not. Tap one to see where.</p><div class="tags" style="gap:8px">'+tools.map(function(t){return '<button class="chip'+(tm[t].length>1?'':' ghost')+'" data-tool="'+esc(t)+'">'+esc(t)+' <small>'+tm[t].length+'</small></button>';}).join("")+'</div></section>';
   var mis=L.filter(function(p){return p.mismatch;}).length;
-  var tt='<section class="card wide"><h2>Title versus body</h2><p class="sum"><b><mark>'+mis+'</mark></b> of '+L.length+' titles say something different from what the body asks for.</p><p class="note">Hover a value for the detail; tap a row to read what the body describes.</p><div class="scroll"><table class="tvb"><thead><tr><th>#</th><th>Title as posted</th><th>Title vs body</th><th>Conversation design named</th></tr></thead><tbody>'+L.map(function(p){
+  var tt='<section class="card wide"><h2>Title versus body</h2><p class="sum"><b>'+mis+'</b> of '+L.length+' titles say something different from what the body asks for.</p><p class="note">Hover a value for the detail; tap a row to read what the body describes.</p><div class="scroll"><table class="tvb"><thead><tr><th>#</th><th>Title as posted</th><th>Title vs body</th><th>Conversation design named</th></tr></thead><tbody>'+L.map(function(p){
     return '<tr class="click" data-post="'+p.n+'"><td class="num">#'+nn(p)+'</td><td><b>'+esc(p.title)+'</b></td>'+
     '<td>'+(p.mismatch?'<span class="pill v" data-tip="'+esc(p.mismatch_note)+'">Mismatch</span>':'<span class="pill">Matches</span>')+'</td>'+
     '<td><span class="pill'+(CDC[p.cd_named]||"")+'" data-tip="'+esc(p.cd_mention)+'">'+(CDL[p.cd_named]||esc(p.cd_mention))+'</span></td></tr>';}).join("")+'</tbody></table></div></section>';
