@@ -32,6 +32,7 @@
     --f-pd:#9C86FF; --f-ux:#D2C9FF; --f-eng:#6F95FF; --f-cons:#8A93A8;
     --shadow:0 1px 2px rgba(0,0,0,.4);
   }
+  .gdot,.gdot.f-ux,.gdot.f-cons{color:#16132B}  /* family colours are light on dark: dark numbers read better */
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -169,7 +170,22 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--accent-soft)}
 /* Status pills: same scale as the skill levels. Violet = strongest, blue = middle, plain outline = secondary. */
 .pill.v{background:var(--lv-m);border-color:var(--lv-m);color:var(--surface);font-weight:500}
 .pill.b{background:var(--lv-u);border-color:var(--lv-u);color:#1E1940;font-weight:500}
-table.tvb td{vertical-align:middle}
+/* Title versus body: label + description on the left (they differ in weight, colour and size), dots on the right. */
+.gaps{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.grow2{display:grid;grid-template-columns:minmax(0,38%) 1fr;gap:10px 20px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+@media (max-width:560px){.grow2{grid-template-columns:1fr}}
+.glab b{display:block;font-weight:600;font-size:14.5px;color:var(--ink)}
+.glab span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.gds{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gsubs{display:flex;flex-direction:column;gap:8px}
+.gsubr{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:8px}
+.gsl{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.gdot{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:500;color:#fff;text-align:center}
+.gdot.f-ux,.gdot.f-cons{color:#1E1940}
+.gdot:hover{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.gdot.sel{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--mark)}
+.legend i.f-pd,.legend i.f-ux,.legend i.f-eng,.legend i.f-cons{border-radius:50%;width:10px}
+.gline{min-height:2.9em;margin:12px 0 0;font-size:14px}
 .sum{margin:2px 0 6px;font-size:15px}
 .sum b{font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
 .modal{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0}
@@ -210,7 +226,7 @@ footer{color:var(--muted);font-size:12.5px;max-width:80ch}
 (function(){
 "use strict";
 /* S holds everything the page knows: the postings, the skills catalogue, and what the reader has selected. */
-var S={postings:[],skills:{},groups:[],merged:{},parts:{},open:{},literal:false,region:null,filters:{},tab:"overview",group:"All",loaded:false,state:"loading",modal:null};
+var S={postings:[],skills:{},groups:[],merged:{},parts:{},open:{},literal:false,region:null,gapSel:null,filters:{},tab:"overview",group:"All",loaded:false,state:"loading",modal:null};
 var LV={m:"Must-have",u:"Level unclear",i:"Implied, not named",n:"Nice-to-have"};
 var LVC={m:"lm",u:"lu",i:"li",n:"ln"};
 var CDL={yes:"Yes",partly:"Partly",no:"No"};          /* labels for cd_named */
@@ -398,17 +414,44 @@ function fusion(L){
     (out?'<p class="note">'+out+' postings fall outside the three areas.</p>':'')+
     '<div class="fcols">'+cols+'</div></section>';
 }
+/* Title versus body: the types of gap between what a title says and what the body asks for. A posting can be in several rows. */
+var GAPS=[
+  ["hides_engineering","Title hides engineering","Code is asked under a title that does not say engineering."],
+  ["hides_design","Title hides design or conversation work","Design or conversational work that the title does not name."],
+  ["conditions","Conditions differ","The title says one thing about the job's conditions, the body another.",[["level","Level"],["pay","Pay"],["work_model","Work model"]]],
+  ["ai_elsewhere","The \"AI\" means something else","It describes the designer or the users, not the job."],
+  ["partial_title","Title covers only part of the job","The body asks for more than the title names."]];
+function famClass(p){var f=FAMS.filter(function(x){return x[0]===p.family;})[0];return f?"f-"+f[1]:"";}
+function gdots(ps){
+  return ps.length?ps.map(function(p){return '<button class="gdot '+famClass(p)+(String(S.gapSel)===String(p.n)?' sel':'')+'" data-gap="'+p.n+'" aria-label="Posting '+p.n+': '+esc(p.gap_note)+'">'+p.n+'</button>';}).join(""):'<span class="num">none</span>';
+}
+function gapLine(L){
+  var p=L.filter(function(x){return String(x.n)===String(S.gapSel);})[0];
+  if(p)return '<span class="num">#'+nn(p)+'</span> '+esc(p.gap_note)+' <button class="lnk" data-post="'+p.n+'">Open posting</button>';
+  var none=L.filter(function(x){return !(x.gaps||[]).length;});
+  return none.length?'No gap: '+none.map(tag).join(", ")+'. Hover or tap a dot to read its gap.':'Hover or tap a dot to read its gap.';
+}
+function titleBody(L){
+  var n=L.length,gap=L.filter(function(p){return (p.gaps||[]).length;}).length;
+  var rows=GAPS.map(function(g){
+    var ps=L.filter(function(p){return (p.gaps||[]).indexOf(g[0])>=0;});
+    var right=g[3]?'<div class="gsubs">'+g[3].map(function(c){var cs=ps.filter(function(p){return (p.gap_conditions||[]).indexOf(c[0])>=0;});return '<div class="gsubr"><span class="gsl">'+esc(c[1])+'</span><span class="gds">'+gdots(cs)+'</span></div>';}).join("")+'</div>':'<span class="gds">'+gdots(ps)+'</span>';
+    return '<div class="grow2"><div class="glab"><b>'+esc(g[1])+'</b><span>'+esc(g[2])+'</span></div>'+right+'</div>';
+  }).join("");
+  var cd={yes:0,partly:0,no:0};L.forEach(function(p){if(cd[p.cd_named]!=null)cd[p.cd_named]++;});
+  return '<section class="card wide"><h2>Title versus body</h2><p class="sum"><b>'+gap+' of '+n+'</b> titles do not tell the whole story.</p>'+
+    '<p class="note">Each row is a type of gap between the job title and what the body asks for; a posting can be in more than one. Dots are postings, coloured by career path.</p>'+
+    '<div class="legend">'+FAMS.map(function(f){return '<span><i class="f-'+f[1]+'"></i>'+esc(f[0])+'</span>';}).join("")+'</div>'+
+    '<div class="gaps">'+rows+'</div><p class="gline" id="gapline" aria-live="polite">'+gapLine(L)+'</p>'+
+    '<p class="line">Is "conversation design" named? Yes '+cd.yes+' · Partly '+cd.partly+' · No '+cd.no+'</p></section>';
+}
 function rolesTab(L){
   var mx=fusion(L);
   var tm={},tools=[];
   L.forEach(function(p){(p.tools||[]).forEach(function(t){if(!tm[t]){tm[t]=[];tools.push(t);}tm[t].push(p);});});
   tools.sort(function(a,b){return tm[b].length-tm[a].length||a.localeCompare(b);});
   var tl='<section class="card wide"><h2>Tools and platforms named</h2><p class="note">Named anywhere in the posting, required or not. Tap one to see where.</p><div class="tags" style="gap:8px">'+tools.map(function(t){return '<button class="chip'+(tm[t].length>1?'':' ghost')+'" data-tool="'+esc(t)+'">'+esc(t)+' <small>'+tm[t].length+'</small></button>';}).join("")+'</div></section>';
-  var mis=L.filter(function(p){return p.mismatch;}).length;
-  var tt='<section class="card wide"><h2>Title versus body</h2><p class="sum"><b>'+mis+'</b> of '+L.length+' titles say something different from what the body asks for.</p><p class="note">Hover a value for the detail; tap a row to read what the body describes.</p><div class="scroll"><table class="tvb"><thead><tr><th>#</th><th>Title as posted</th><th>Title vs body</th><th>Conversation design named</th></tr></thead><tbody>'+L.map(function(p){
-    return '<tr class="click" data-post="'+p.n+'"><td class="num">#'+nn(p)+'</td><td><b>'+esc(p.title)+'</b></td>'+
-    '<td>'+(p.mismatch?'<span class="pill v" data-tip="'+esc(p.mismatch_note)+'">Mismatch</span>':'<span class="pill">Matches</span>')+'</td>'+
-    '<td><span class="pill'+(CDC[p.cd_named]||"")+'" data-tip="'+esc(p.cd_mention)+'">'+(CDL[p.cd_named]||esc(p.cd_mention))+'</span></td></tr>';}).join("")+'</tbody></table></div></section>';
+  var tt=titleBody(L);
   return '<div class="grid">'+mx+dist("Profile asked","profile",L,"Builder writes code. Bridge translates client problems into deployments. Craft is a design discipline.")+dist("Company origin","origin",L)+dist("Posting language","lang",L)+tl+tt+'</div>';
 }
 function postCard(p){
@@ -433,7 +476,7 @@ function postModal(n){
   ((p.tools||[]).length?'<div class="sec"><h4>Tools and platforms named</h4><div class="tags">'+p.tools.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div></div>':"")+
   sk+
   (p.body?'<div class="sec"><h4>What the body describes</h4>'+esc(p.body)+'</div>':"")+
-  '<div class="sec"><h4>Title versus body</h4>'+(p.mismatch?'<span class="pill v">Mismatch</span> ':'<span class="pill">Matches</span> ')+esc(p.mismatch_note)+'</div>'+
+  '<div class="sec"><h4>Title versus body</h4>'+((p.gaps||[]).length?'<div class="tags" style="margin-bottom:6px">'+GAPS.filter(function(g){return p.gaps.indexOf(g[0])>=0;}).map(function(g){return '<span class="tag">'+esc(g[1])+'</span>';}).join("")+'</div>':'')+esc(p.gap_note||"No gap between title and body.")+'</div>'+
   '<div class="sec"><h4>Conversation design named</h4><span class="pill'+(CDC[p.cd_named]||"")+'">'+(CDL[p.cd_named]||"")+'</span> '+esc(p.cd_mention)+'</div></div>';
 }
 function skillModal(k){
@@ -478,7 +521,7 @@ function render(){
 function setTab(t){S.tab=t;try{history.replaceState(null,"","#"+t);}catch(e){location.hash=t;}render();window.scrollTo(0,0);}
 
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-close],[data-backdrop],[data-post],[data-skill],[data-merged],[data-reg],[data-tool],[data-tab],[data-fk],[data-clear],[data-group],[data-gopen],[data-literal]");
+  var t=e.target.closest("[data-close],[data-backdrop],[data-post],[data-skill],[data-merged],[data-reg],[data-gap],[data-tool],[data-tab],[data-fk],[data-clear],[data-group],[data-gopen],[data-literal]");
   if(!t)return;
   var d=t.dataset;
   if(d.close){S.modal=null;renderModal();return;}
@@ -486,6 +529,7 @@ document.addEventListener("click",function(e){
   if(d.skill){S.modal={t:"skill",v:d.skill};renderModal();return;}
   if(d.merged){S.modal={t:"merged",v:d.merged};renderModal();return;}
   if(d.reg){S.region=S.region===d.reg?null:d.reg;render();return;}
+  if(d.gap){S.gapSel=String(S.gapSel)===d.gap?null:d.gap;render();return;}
   if(d.gopen){S.open[d.gopen]=!S.open[d.gopen];render();return;}
   if(d.literal){S.literal=d.literal==="1";S.group="All";render();return;}
   if(d.tool){S.modal={t:"tool",v:d.tool};renderModal();return;}
@@ -507,8 +551,11 @@ function fusionHover(reg,from){
 }
 document.addEventListener("pointerover",function(e){
   if(e.pointerType==="touch")return;
-  var v=e.target.closest("g.vr"),b=e.target.closest(".pbox");
+  var v=e.target.closest("g.vr"),b=e.target.closest(".pbox"),g=e.target.closest(".gdot");
   if(v)fusionHover(v.dataset.reg,"venn");else if(b)fusionHover(b.dataset.preg,"post");
+  /* Title versus body: hovering a dot shows its gap note in the line under the rows; leaving restores the selection. */
+  var gl=$("gapline");
+  if(gl){var keep=S.gapSel;S.gapSel=g?g.dataset.gap:keep;gl.innerHTML=gapLine(list());S.gapSel=keep;}
 });
 document.addEventListener("pointerout",function(e){
   if(e.pointerType==="touch")return;
