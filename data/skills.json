@@ -233,7 +233,7 @@
       "type": "Domain"
     },
     "domain_media": {
-      "name": "Digital media, subscriptions and e-commerce; high-scale products; premium/freemium models",
+      "name": "Digital media, subscriptions and e-commerce",
       "parent": "digital_media",
       "type": "Domain"
     },
