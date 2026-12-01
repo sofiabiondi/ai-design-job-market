@@ -51,6 +51,7 @@
     "b2b_products": {"name": "B2B products", "group": "industry"},
     "edtech": {"name": "EdTech", "group": "industry"},
     "civic_tech": {"name": "Civic tech", "group": "industry"},
+    "digital_media": {"name": "Media and e-commerce", "group": "industry"},
     "cross_team_work": {"name": "Cross-team work", "group": "work_style"},
     "builder_mindset": {"name": "Builder mindset", "group": "work_style"},
     "leadership": {"name": "Leadership", "group": "work_style"}
@@ -65,6 +66,11 @@
       "name": "Agent frameworks (LangGraph, CrewAI, AutoGen, Semantic Kernel)",
       "parent": "agent_development",
       "type": "Coding"
+    },
+    "agent_workflows": {
+      "name": "AI agent workflows and skills",
+      "parent": "workflow_automation",
+      "type": "AI workflows"
     },
     "ai_portfolio": {
       "name": "Portfolio showing AI-assisted or AI-built work",
@@ -226,6 +232,11 @@
       "parent": "edtech",
       "type": "Domain"
     },
+    "domain_media": {
+      "name": "Digital media, subscriptions and e-commerce; high-scale products; premium/freemium models",
+      "parent": "digital_media",
+      "type": "Domain"
+    },
     "domain_regulated": {
       "name": "Regulated verticals: healthcare, finance, public sector",
       "parent": "regulated_sectors",
@@ -245,6 +256,11 @@
       "name": "Evaluating new models and frameworks",
       "parent": "ai_tools_at_work",
       "type": "AI quality"
+    },
+    "experimentation": {
+      "name": "A/B testing, CRO and funnel analysis",
+      "parent": "kpi_analysis",
+      "type": "Analytics/UX"
     },
     "frontend": {
       "name": "Front-end literacy: HTML/CSS, React",

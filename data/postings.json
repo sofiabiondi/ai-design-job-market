@@ -1263,6 +1263,78 @@
     "work_model": "remote",
     "years": 7,
     "years_label": "7+"
+  },
+  {
+    "age": "not stated",
+    "applicants": "not stated",
+    "benefit_types": [
+      "health coverage"
+    ],
+    "benefits": "listed",
+    "body": "End-to-end UX and product design of critical journeys (registration, login, subscription, checkout, paywalls), with desk research, funnels, A/B tests and Figma, plus AI-agent workflows and HTML prototypes built with AI.",
+    "boundary": "UX",
+    "cd_mention": "no",
+    "cd_named": "no",
+    "closed": false,
+    "coding": "basic",
+    "date_seen": "2026-12-01",
+    "degree": "",
+    "domains": [
+      "UX research and strategy",
+      "UI/visual design",
+      "data and analytics",
+      "front-end development"
+    ],
+    "employer_type": "in-house corporate",
+    "employment": "not stated",
+    "family": "Product design",
+    "gap_conditions": [],
+    "gap_note": "\"AI-first\" describes the designer, who works daily with AI and coding agents; the product is not an AI product.",
+    "gaps": [
+      "ai_elsewhere"
+    ],
+    "lang": "Spanish",
+    "languages": [],
+    "location": "Argentina",
+    "n": 19,
+    "origin": "local (Argentina)",
+    "path": "Product design",
+    "profile": "Craft",
+    "profile_note": "Lead; UX/product design with CRO, A/B tests and AI-agent workflows",
+    "repost": false,
+    "salary_stated": false,
+    "seniority": "senior",
+    "size": "large",
+    "skills": {
+      "agent_workflows": "m",
+      "ai_portfolio": "m",
+      "ai_tools_daily": "m",
+      "code_prototyping": "m",
+      "design_portfolio": "m",
+      "documentation": "m",
+      "domain_media": "n",
+      "experimentation": "m",
+      "frontend": "n",
+      "mentoring": "n",
+      "ownership_ambiguity": "m",
+      "ux_research": "m",
+      "visual_ui": "m"
+    },
+    "tech_load": "medium",
+    "title": "Lead UX Product Designer (AI-first)",
+    "title_family": "Designer",
+    "tools": [
+      "Claude Code",
+      "OpenCode",
+      "Figma"
+    ],
+    "vocab": [
+      "agent"
+    ],
+    "voice_text": "not stated",
+    "work_model": "hybrid",
+    "years": 10,
+    "years_label": "10+"
   }
 
 ]
