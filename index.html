@@ -115,6 +115,20 @@ button.lnk:hover{text-decoration:underline}
 @media (max-width:640px){.tiles.k4{grid-template-columns:repeat(2,1fr)}}
 .hub h3{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 6px}
 .hub h3:first-of-type{margin-top:4px}
+.heat{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(var(--cols),minmax(0,1fr));gap:4px;font-size:14px;margin-top:6px}
+.heat .hh{padding:6px 2px;text-align:center;font-size:13px;font-weight:600;line-height:1.2;display:flex;flex-direction:column;justify-content:flex-end;white-space:nowrap}
+.heat .hh small,.heat .hp small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
+.heat .hp{display:flex;flex-direction:column;justify-content:center;line-height:1.2;white-space:nowrap;padding-right:4px}
+.heat .hp i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.heat .hc{border-radius:6px;display:flex;align-items:center;justify-content:center;min-height:40px;font-variant-numeric:tabular-nums;color:var(--ink);cursor:default}
+.heat .hc.dk{color:var(--surface)}.heat .hc span{font-size:12px;opacity:.75}
+.heat .hc:hover{outline:2px solid var(--ink);outline-offset:1px}
+.hread{font-size:14px;margin:10px 0 0;min-height:1.5em;color:var(--muted)}
+.hrest{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 28px;font-size:14px}
+.hrest .hr{display:grid;grid-template-columns:minmax(0,1fr) 64px 2em;align-items:center;gap:8px;padding:5px 0}
+.hrest .m{height:4px;background:var(--line);border-radius:2px;position:relative}.hrest .m span{position:absolute;inset:0 auto 0 0;background:var(--muted);border-radius:2px}
+.hrest b{text-align:right;font-weight:500;font-family:var(--mono);font-variant-numeric:tabular-nums}
+@media(max-width:720px){.heat{font-size:12px;gap:3px}.heat .hh{font-size:10.5px;white-space:normal}.heat .hh small,.heat .hp small{font-size:10.5px}.heat .hp{font-size:12px}}
 .stk{display:flex;gap:2px;height:18px}
 .stk span.fk{cursor:pointer}.stk span.fk:hover,.stk span.on{outline:2px solid var(--ink);outline-offset:1px}
 button.lgb{display:inline-flex;align-items:center;gap:6px;padding:3px 6px;margin:-3px 0;border-radius:6px;font:inherit;color:inherit}
@@ -378,8 +392,8 @@ function overview(L){
   /* Skills by group, plus the most named tools */
   var tm={};L.forEach(function(p){(p.tools||[]).forEach(function(t){tm[t]=(tm[t]||0)+1;});});
   var top=Object.keys(tm).filter(function(t){return tm[t]>=4;}).sort(function(a,b){return tm[b]-tm[a]||a.localeCompare(b);});
-  var skills=hub("Skills by group","Groups go from core to cross-cutting. Tap a group to open its skills.",
-    LEGEND+groupRows(L)+(top.length?'<p class="line">Most named tools: '+top.map(function(t){return '<button class="lnk" data-tool="'+esc(t)+'">'+esc(t)+'</button> <span class="num">'+tm[t]+'</span>';}).join(" · ")+'</p>':''),["skills","All skills and tools, in Skills"],"wide");
+  var skills=hub("Skills by group","<b>Rows are career paths; columns are the six core skill groups.</b> Each cell counts the postings of that path that ask for the group: the darker, the larger the share. AI consulting has 3 postings and UX 6, so read those rows with care.",
+    skillHeat(L)+(top.length?'<p class="line">Most named tools: '+top.map(function(t){return '<button class="lnk" data-tool="'+esc(t)+'">'+esc(t)+'</button> <span class="num">'+tm[t]+'</span>';}).join(" · ")+'</p>':''),["skills","All skills and tools, in Skills"],"wide");
 
   /* Work conditions */
   var wr=cnt(L,function(p){return p.wm==="Remote";}),wh=cnt(L,function(p){return p.wm==="Hybrid";}),wo=cnt(L,function(p){return p.wm==="On-site";}),wx=cnt(L,function(p){return p.wm==="Not stated";});
@@ -474,6 +488,26 @@ function drawCloud(){
   })(h,0);
 }
 /* The 12 groups in their fixed order; an open group shows its merged skills. Used in the Overview and the Skills tab. */
+/* Overview skills: a heatmap of the core skill groups (the first half of the fixed group order) by career path,
+   then the cross-cutting groups as plain rows. Tooltips name the most asked merged skills, not the count again. */
+var CORE_N=6;
+function topLine(L,gid){return mergedData(L,gid).slice(0,3).map(function(r){return r.name+" "+r.ps.length;}).join(" · ");}
+function skillHeat(L){
+  var n=L.length,asks=function(ps,gid){var parts=groupParts(gid);return ps.filter(function(p){return best(p,parts);});};
+  var gs=S.groups.map(function(g){return {g:g,c:asks(L,g.id).length};});
+  var core=gs.slice(0,CORE_N).sort(function(a,b){return b.c-a.c;}),rest=gs.slice(CORE_N).sort(function(a,b){return b.c-a.c;});
+  var fams=FAMS.map(function(f){return {f:f,ps:L.filter(function(p){return p.family===f[0];})};}).filter(function(x){return x.ps.length;});
+  var head='<div></div>'+core.map(function(x){var t=topLine(L,x.g.id);return '<div class="hh"'+(t?' data-tip="Top: '+esc(t)+'"':'')+'>'+esc(x.g.name)+'<small>'+x.c+' of '+n+'</small></div>';}).join("");
+  var rows=fams.map(function(x){
+    return '<div class="hp"><span><i class="f-'+x.f[1]+'"></i>'+esc(x.f[0])+'</span><small>'+x.ps.length+' postings</small></div>'+core.map(function(c){
+      var a=asks(x.ps,c.g.id),k=a.length,m=x.ps.length,sh=Math.round(k/m*100),t=topLine(x.ps,c.g.id);
+      return '<div class="hc'+(sh>55?' dk':'')+'" style="background:color-mix(in srgb,var(--lv-m) '+Math.max(6,sh)+'%,var(--surface))"'+(t?' data-tip="Top: '+esc(t)+'"':'')+' data-read="'+esc(k+" of the "+m+" "+x.f[0]+" postings ask for "+c.g.name+".")+'">'+k+'<span>/'+m+'</span></div>';
+    }).join("");
+  }).join("");
+  var plain=rest.map(function(x){var t=topLine(L,x.g.id);return '<div class="hr"'+(t?' data-tip="Top: '+esc(t)+'"':'')+'><span>'+esc(x.g.name)+'</span><span class="m"><span style="width:'+(n?x.c/n*100:0)+'%"></span></span><b>'+x.c+'</b></div>';}).join("");
+  return '<div class="heat" style="--cols:'+core.length+'">'+head+rows+'</div><p class="hread" id="hread" aria-live="polite">Hover or tap a cell to read it.</p>'+
+    '<h3>Cross-cutting skills</h3><div class="hrest">'+plain+'</div>';
+}
 function groupRows(L){
   var n=L.length;
   return '<div class="groups">'+S.groups.map(function(g){
@@ -667,6 +701,9 @@ document.addEventListener("pointermove",function(e){
   if(y+tip.offsetHeight>window.innerHeight-8)y=e.clientY-tip.offsetHeight-10;
   tip.style.left=x+"px";tip.style.top=y+"px";
 });
+/* Overview heatmap: the line under it reads the cell in words, on hover or tap. */
+function heatRead(e){var c=e.target.closest&&e.target.closest("[data-read]"),h=$("hread");if(c&&h)h.textContent=c.dataset.read;}
+document.addEventListener("pointerover",heatRead);document.addEventListener("click",heatRead);
 var rz;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(drawCloud,200);});
 window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(TABS.some(function(t){return t[0]===h;})){S.tab=h;render();}});
 (function(){var h=location.hash.slice(1);if(TABS.some(function(t){return t[0]===h;}))S.tab=h;})();
