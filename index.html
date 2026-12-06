@@ -328,7 +328,7 @@ var LEGEND='<div class="legend"><span><i class="lm"></i>Must-have</span><span><i
 /* key=true marks the key datum of the row; the label also carries a hover and screen-reader text, so it does not rely on colour alone. */
 function tile(v,of,label,key){return '<div class="tile'+(key?' key':'')+'">'+(key?'<span class="flag-mark" title="Key finding" aria-label="Key finding">key</span>':'')+'<b>'+v+(of!=null?'<small>of '+of+'</small>':'')+'</b><span>'+esc(label)+'</span></div>';}
 /* Career-path families, in order of size in the first 18 postings; colours in CSS (--f-*). */
-var FAMS=[["Product design","pd"],["AI engineering","eng"],["UX","ux"],["AI consulting","cons"]];
+var FAMS=[["Product design","pd"],["AI engineering","eng"],["UX","ux"],["Consulting","cons"]];
 /* Role families (domains) grouped into the three Role fusion areas. Families not listed stay outside the circles. */
 var AREA={"UX research and strategy":"Design","UI/visual design":"Design","conversation/agent design":"Design","content and UX writing":"Design","localization":"Design",
   "software/AI engineering":"Engineering","front-end development":"Engineering","data and analytics":"Engineering",
@@ -398,7 +398,7 @@ function overview(L){
   /* Skills by group, plus the most named tools */
   var tm={};L.forEach(function(p){(p.tools||[]).forEach(function(t){tm[t]=(tm[t]||0)+1;});});
   var top=Object.keys(tm).filter(function(t){return tm[t]>=4;}).sort(function(a,b){return tm[b]-tm[a]||a.localeCompare(b);});
-  var skills=hub("Skills by group","<b>Rows are career paths; columns are the six core skill groups.</b> Each cell counts the postings of that path that ask for the group: the darker, the larger the share. AI consulting has 3 postings and UX 6, so read those rows with care.",
+  var skills=hub("Skills by career path","<b>Rows are career paths; columns are the six core skill groups.</b> Each cell counts the postings of that career path that ask for the group: the darker, the larger the share. Consulting has 3 postings and UX 6, so read those rows with care.",
     skillHeat(L)+(top.length?'<p class="line">Most named tools: '+top.map(function(t){return '<button class="lnk" data-tool="'+esc(t)+'">'+esc(t)+'</button> <span class="num">'+tm[t]+'</span>';}).join(" · ")+'</p>':''),["skills","All skills and tools, in Skills"],"wide");
 
   /* Work conditions */
@@ -427,7 +427,7 @@ function skillsTab(L){
     var chips=[{id:"All",name:"All"}].concat(S.groups);
     return '<section class="card"><h2>All '+nlit+' skills as the postings state them</h2><p class="note">The literal list, before merging. Each one belongs to one merged skill in the grouped view.</p><div class="bar" style="margin-bottom:12px">'+chips.map(function(g){return '<button class="chip'+(S.group===g.id?' on':'')+'" data-group="'+esc(g.id)+'">'+esc(g.name)+'</button>';}).join("")+'</div>'+LEGEND+skillRows(skillData(L,S.group),n)+'<button class="more" data-literal="0">Back to skills by group</button></section>';
   }
-  return '<div class="stack"><section class="card"><h2>Skills by group</h2><p class="note">Groups go from core to cross-cutting. A posting counts for a group or a skill if it asks for any of its parts, at any level. Tap a group to open its skills; hover or tap a skill to see the skills it merges, as the postings state them.</p>'+LEGEND+groupRows(L)+'<button class="more" data-literal="1">See all '+nlit+' skills as the postings state them</button></section>'+toolsCard(L)+'</div>';
+  return '<div class="stack"><section class="card"><h2>Skill groups</h2><p class="note">Groups go from core to cross-cutting. A posting counts for a group or a skill if it asks for any of its parts, at any level. Tap a group to open its skills; hover or tap a skill to see the skills it merges, as the postings state them.</p>'+LEGEND+groupRows(L)+'<button class="more" data-literal="1">See all '+nlit+' skills as the postings state them</button></section>'+toolsCard(L)+'</div>';
 }
 
 /* Tools cloud. Size = number of postings that name the tool. Deep violet = named in 2+ postings, grey = named once.
