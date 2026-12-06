@@ -340,9 +340,12 @@ function overview(L){
   /* What they ask for: the entry barriers */
   var y3=cnt(L,function(p){return p.years>=3&&p.years<5;}),yj=cnt(L,function(p){return /junior/.test(p.years_label||"");}),yn=n-y5.length-y3-yj;
   var cm=cnt(L,function(p){return p.coding==="mandatory";}),cb=cnt(L,function(p){return p.coding==="basic";});
-  var tf=[["Designer",["Designer"]],["Engineer / Analyst",["Engineer","Analyst"]],["Strategist / Consultant",["Strategist","Consultant"]],["Specialist",["Specialist"]]].map(function(t){
+  /* Every posting lands in one row: families not named here go to "Other". */
+  var TFAM=[["Designer",["Designer"]],["Engineer / Developer / Analyst",["Engineer","Developer","Analyst"]],["Manager",["Manager"]],["Strategist / Consultant",["Strategist","Consultant"]],["Specialist",["Specialist"]]];
+  var named=[].concat.apply([],TFAM.map(function(t){return t[1];}));
+  var tf=TFAM.map(function(t){
     var ps=L.filter(function(p){return t[1].indexOf(p.title_family)>=0;});return [t[0],ps.length,ids(ps)];
-  }).filter(function(t){return t[1];});
+  }).concat([["Other",0,""]].map(function(t){var ps=L.filter(function(p){return named.indexOf(p.title_family)<0;});return [t[0],ps.length,ids(ps)];})).filter(function(t){return t[1];});
   var ask=hub("What they ask for","The entry barriers: experience, code and the job title itself.",
     '<h3>Years asked</h3>'+stack([["5+",y5.length,"lm"],["3+",y3,"lu"],["Junior",yj,"ln"],["Not stated",yn,"lx"]],n)+
     '<h3>Coding asked</h3>'+stack([["Production code",cm,"lm"],["Basic or prototyping",cb,"lu"],["None",n-cm-cb,"ln"]],n)+
