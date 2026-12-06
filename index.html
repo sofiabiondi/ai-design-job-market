@@ -148,6 +148,10 @@ button.fig:hover,button.fig.on{background:var(--accent-soft)}button.fig.on{box-s
 .stk-l{margin:6px 0 0}.stk-l b{color:var(--ink);font-family:var(--mono);font-weight:500}
 .lx{background:transparent;outline:1px dashed var(--muted);outline-offset:-1px}
 .fams{display:flex;flex-direction:column;gap:2px;max-width:360px}
+.pathsv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.pathsv .venn{max-width:300px;margin:0 auto}
+.keynum{background:var(--mark);color:var(--mark-ink);border-radius:5px;padding:0 6px;font-weight:600;white-space:nowrap}
+@media(max-width:640px){.pathsv{grid-template-columns:1fr}}
 .frow{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:7px 6px;border-radius:6px;width:100%}
 .frow:hover,.frow.on{background:var(--accent-soft)}
 .frow i{width:14px;height:14px;border-radius:3px}
@@ -163,7 +167,7 @@ button.fig:hover,button.fig.on{background:var(--accent-soft)}button.fig.on{box-s
 .vwrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 32px}
 .venn{width:100%;max-width:340px;height:auto;overflow:visible}
 .vc{fill-opacity:.16;stroke-width:1.5;stroke-opacity:.7}
-.vd{fill:var(--f-pd);stroke:var(--f-pd)}.ve{fill:var(--f-eng);stroke:var(--f-eng)}.vk{fill:var(--f-cons);stroke:var(--f-cons)}
+.vu{fill:var(--f-ux);stroke:var(--f-ux)}.vd{fill:var(--f-pd);stroke:var(--f-pd)}.ve{fill:var(--f-eng);stroke:var(--f-eng)}.vk{fill:var(--f-cons);stroke:var(--f-cons)}
 .va{font-family:var(--body);font-size:14px;font-weight:600;fill:var(--ink)}
 .vn{font-family:var(--mono);font-size:19px;font-weight:500;fill:var(--ink)}
 .vn.zero{fill:var(--muted);opacity:.5;font-size:15px}
@@ -329,10 +333,11 @@ var LEGEND='<div class="legend"><span><i class="lm"></i>Must-have</span><span><i
 function tile(v,of,label,key){return '<div class="tile'+(key?' key':'')+'">'+(key?'<span class="flag-mark" title="Key finding" aria-label="Key finding">key</span>':'')+'<b>'+v+(of!=null?'<small>of '+of+'</small>':'')+'</b><span>'+esc(label)+'</span></div>';}
 /* Career-path families, in order of size in the first 18 postings; colours in CSS (--f-*). */
 var FAMS=[["Product design","pd"],["AI engineering","eng"],["UX","ux"],["Consulting","cons"]];
-/* Role families (domains) grouped into the three Role fusion areas. Families not listed stay outside the circles. */
-var AREA={"UX research and strategy":"Design","UI/visual design":"Design","conversation/agent design":"Design","content and UX writing":"Design","localization":"Design",
-  "software/AI engineering":"Engineering","front-end development":"Engineering","data and analytics":"Engineering",
-  "consulting and business analysis":"Consulting","delivery/project management":"Consulting","sales and commercial":"Consulting","customer success and support":"Consulting"};
+/* Role families (domains) grouped into the three Role fusion areas, with UX as the axis (decided 2026-12-06).
+   Families not listed (consulting, delivery, sales, support, governance, QA, media, learning) stay outside the circles. */
+var AREA={"UX research and strategy":"UX","conversation/agent design":"UX","content and UX writing":"UX","localization":"UX",
+  "UI/visual design":"UI",
+  "software/AI engineering":"Engineering","front-end development":"Engineering","data and analytics":"Engineering"};
 function areasOf(p){var a=[];(p.domains||[]).forEach(function(d){var x=AREA[d];if(x&&a.indexOf(x)<0)a.push(x);});return a;}
 function cnt(L,f){return L.filter(f).length;}
 /* Applicants and posting age are free text ("100+ clicked apply", "about 17 hours"): read the number from them. */
@@ -391,9 +396,9 @@ function overview(L){
 
   /* Career paths and role fusion */
   var fam=FAMS.map(function(f){var ps=L.filter(function(p){return p.family===f[0];});return '<button class="frow'+(S.filters.family===f[0]?' on':'')+'" data-fk="family" data-fv="'+esc(f[0])+'" data-tip="'+esc(ids(ps))+'"><i class="f-'+f[1]+'"></i><span>'+esc(f[0])+'</span><b>'+ps.length+'</b></button>';}).join("");
-  var fused=cnt(L,function(p){return areasOf(p).length>=2;});
+  var fused=cnt(L,uxFused);
   var paths=hub("Career paths and role fusion","Four families of career path. Tap one to filter the page.",
-    '<div class="fams">'+fam+'</div><p class="line"><b>'+fused+' of '+n+'</b> combine two or more of design, engineering and consulting.</p>',["roles","Role fusion, in Roles"]);
+    '<div class="pathsv"><div><div class="fams">'+fam+'</div><p class="line"><span class="keynum">'+fused+' of '+n+'</span> ask for UX together with UI or engineering.</p></div>'+vennSvg(L,false)+'</div>',["roles","Role fusion, in Roles"]);
 
   /* Skills by group, plus the most named tools */
   var tm={};L.forEach(function(p){(p.tools||[]).forEach(function(t){tm[t]=(tm[t]||0)+1;});});
@@ -527,22 +532,32 @@ function groupRows(L){
   }).join("")+'</div>';
 }
 /* Role fusion: a Venn of three areas joined with the four career-path families.
-   A posting's region is the set of areas its role families fall in: D = Design, E = Engineering, C = Consulting. */
-function regionOf(p){var a=areasOf(p);return ["Design","Engineering","Consulting"].filter(function(x){return a.indexOf(x)>=0;}).map(function(x){return x[0];}).join("");}
+   A posting's region is the set of areas its role families fall in: I = UI, E = Engineering, U = UX.
+   UX sits alone at the bottom: the question is how often UX comes together with UI or engineering. */
+var ACODE=[["UI","I"],["Engineering","E"],["UX","U"]];
+function regionOf(p){var a=areasOf(p);return ACODE.filter(function(x){return a.indexOf(x[0])>=0;}).map(function(x){return x[1];}).join("");}
+/* Postings that ask for UX together with UI or engineering: the Overview's key figure. */
+function uxFused(p){var r=regionOf(p);return r.indexOf("U")>=0&&r.length>=2;}
 var REG=[  /* region key, label for screen readers, number position in the SVG */
-  ["D","Design only",92,104],["E","Engineering only",268,104],["C","Consulting only",180,268],
-  ["DE","Design and engineering",180,84],["DC","Design and consulting",124,192],["EC","Engineering and consulting",236,192],
-  ["DEC","All three",180,152]];
-function fusion(L){
+  ["I","UI only",92,104],["E","Engineering only",268,104],["U","UX only",180,268],
+  ["IE","UI and engineering",180,84],["IU","UI and UX",124,192],["EU","Engineering and UX",236,192],
+  ["IEU","All three",180,152]];
+/* The Venn. interactive=false draws numbers only (Overview); the interaction lives in Roles. */
+function vennSvg(L,interactive){
   var by={};L.forEach(function(p){var r=regionOf(p);(by[r]=by[r]||[]).push(p);});
-  var sel=S.region;
-  var venn='<svg class="venn" viewBox="0 0 360 340" role="group" aria-label="Venn diagram of design, engineering and consulting">'+
-    '<circle class="vc vd" cx="130" cy="122" r="96"/><circle class="vc ve" cx="230" cy="122" r="96"/><circle class="vc vk" cx="180" cy="208" r="96"/>'+
-    '<text class="va" x="40" y="22" text-anchor="start">Design</text><text class="va" x="320" y="22" text-anchor="end">Engineering</text><text class="va" x="180" y="334" text-anchor="middle">Consulting</text>'+
+  var sel=interactive?S.region:null;
+  return '<svg class="venn" viewBox="0 0 360 340" role="'+(interactive?'group':'img')+'" aria-label="Venn diagram of UI, engineering and UX: '+esc(REG.map(function(r){return r[1]+" "+(by[r[0]]||[]).length;}).join(", "))+'">'+
+    '<circle class="vc vd" cx="130" cy="122" r="96"/><circle class="vc ve" cx="230" cy="122" r="96"/><circle class="vc vu" cx="180" cy="208" r="96"/>'+
+    '<text class="va" x="40" y="22" text-anchor="start">UI / visual</text><text class="va" x="320" y="22" text-anchor="end">Engineering</text><text class="va" x="180" y="334" text-anchor="middle">UX</text>'+
     REG.map(function(r){var c=(by[r[0]]||[]).length;
       if(!c)return '<text class="vn zero" x="'+r[2]+'" y="'+(r[3]+7)+'" text-anchor="middle" aria-hidden="true">0</text>';
+      if(!interactive)return '<text class="vn" x="'+r[2]+'" y="'+(r[3]+7)+'" text-anchor="middle" aria-hidden="true">'+c+'</text>';
       return '<g class="vr'+(sel===r[0]?' sel':'')+'" data-reg="'+r[0]+'" tabindex="0" role="button" aria-pressed="'+(sel===r[0])+'" aria-label="'+r[1]+': '+c+' postings"><circle class="vring" cx="'+r[2]+'" cy="'+r[3]+'" r="19"/><text class="vn" x="'+r[2]+'" y="'+(r[3]+7)+'" text-anchor="middle">'+c+'</text></g>';
     }).join("")+'</svg>';
+}
+function fusion(L){
+  var sel=S.region;
+  var venn=vennSvg(L,true);
   var cols=FAMS.map(function(f){
     var ps=L.filter(function(p){return p.family===f[0];});
     return '<div class="fcol"><h3><i class="f-'+f[1]+'"></i>'+esc(f[0])+' <span class="num">'+ps.length+'</span></h3>'+ps.map(function(p){
@@ -551,7 +566,7 @@ function fusion(L){
     }).join("")+'</div>';
   }).join("");
   var out=L.filter(function(p){return !regionOf(p);}).length;
-  return '<section class="card wide fusion"><h2>Career paths and role fusion</h2><p class="note">Each posting placed by the role families it asks for, grouped into three areas. Numbers count postings; hover or tap one to see which they are. Governance, QA, media production and learning stay outside the circles.</p>'+
+  return '<section class="card wide fusion"><h2>Career paths and role fusion</h2><p class="note">Each posting placed by the kinds of work it asks for: UX (research, strategy, conversation and content design), UI and visual design, and engineering (code, front end, data). Numbers count postings; hover or tap one to see which they are. Consulting, governance, QA, media production and learning stay outside the circles.</p>'+
     '<div class="vwrap">'+venn+(sel?'<button class="lnk" data-reg="'+sel+'">Show all</button>':'')+'</div>'+
     (out?'<p class="note">'+out+' postings fall outside the three areas.</p>':'')+
     '<div class="fcols">'+cols+'</div></section>';
