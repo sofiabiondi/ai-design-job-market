@@ -100,6 +100,12 @@ h3{font-family:var(--display);font-size:16px;margin:0 0 10px}
 .grow .sl{font-weight:600;font-size:14.5px}
 .caret{display:inline-block;width:16px;color:var(--muted);font-size:12px}
 .gb{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:3px}
+.st.lol{position:relative;height:22px;display:block}
+.st.lol::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line)}
+.lol .stem{position:absolute;left:0;top:calc(50% - 1px);height:2px;background:var(--bar)}
+.lol .dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--bar);border:2px solid var(--surface)}
+.grow.top .lol .stem,.grow.top .lol .dot{background:var(--mark)}.grow.top .lol .dot{width:18px;height:18px;margin:-9px 0 0 -9px}
+.grow .flag-mark{margin-left:6px;vertical-align:1px}
 .gsub{margin:2px 0 10px 14px;padding-left:10px;border-left:2px solid var(--line)}
 .msk .sl{font-weight:500}
 button.lnk{color:var(--accent);font-weight:500}
@@ -508,11 +514,15 @@ function skillHeat(L){
   return '<div class="heat" style="--cols:'+core.length+'">'+head+rows+'</div><p class="hread" id="hread" aria-live="polite">Hover or tap a cell to read it.</p>'+
     '<h3>Cross-cutting skills</h3><div class="hrest">'+plain+'</div>';
 }
+/* Skills tab: one lollipop per group (a thin line ending in a dot); the most asked group is marked in orange.
+   The tooltip names the group's most asked merged skills. */
 function groupRows(L){
   var n=L.length;
-  return '<div class="groups">'+S.groups.map(function(g){
-    var parts=groupParts(g.id),c=L.filter(function(p){return best(p,parts);}).length,open=!!S.open[g.id];
-    return '<button class="srow grow" data-gopen="'+esc(g.id)+'" aria-expanded="'+open+'"><span class="sl"><span class="caret" aria-hidden="true">'+(open?'▾':'▸')+'</span>'+esc(g.name)+'</span><span class="st"><span class="gb" style="width:'+(n?c/n*100:0)+'%"></span></span><span class="sn"><b>'+c+'</b> of '+n+'</span></button>'+
+  var cs=S.groups.map(function(g){var parts=groupParts(g.id);return L.filter(function(p){return best(p,parts);}).length;});
+  var mx=Math.max.apply(null,[0].concat(cs));
+  return '<div class="groups">'+S.groups.map(function(g,i){
+    var c=cs[i],open=!!S.open[g.id],top=c&&c===mx,w=n?c/n*100:0,t=topLine(L,g.id);
+    return '<button class="srow grow'+(top?' top':'')+'" data-gopen="'+esc(g.id)+'" aria-expanded="'+open+'"'+(t?' data-tip="Top: '+esc(t)+'"':'')+'><span class="sl"><span class="caret" aria-hidden="true">'+(open?'▾':'▸')+'</span>'+esc(g.name)+(top?' <span class="flag-mark">most asked</span>':'')+'</span><span class="st lol"><span class="stem" style="width:'+w+'%"></span><span class="dot" style="left:'+w+'%"></span></span><span class="sn"><b>'+c+'</b> of '+n+'</span></button>'+
       (open?'<div class="gsub">'+skillRows(mergedData(L,g.id),n,true)+'</div>':'');
   }).join("")+'</div>';
 }
