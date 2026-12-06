@@ -26,10 +26,10 @@
     "ai_compliance": {"name": "AI compliance", "group": "ai_reliability"},
     "prompts_guardrails": {"name": "Prompts and guardrails", "group": "ai_reliability"},
     "ai_knowledge_base": {"name": "AI knowledge base", "group": "ai_reliability"},
-    "agent_platforms": {"name": "Agent platforms", "group": "platforms"},
+    "agent_platforms": {"name": "AI platforms", "group": "platforms"},
     "ivr_contact_center": {"name": "IVR and contact center", "group": "platforms"},
     "support_platforms": {"name": "Customer support platforms", "group": "platforms"},
-    "whatsapp": {"name": "WhatsApp", "group": "platforms"},
+    "whatsapp": {"name": "Workplace and messaging platforms", "group": "platforms"},
     "ai_tools_at_work": {"name": "AI tools at work", "group": "ai_tools"},
     "workflow_automation": {"name": "Workflow automation", "group": "ai_tools"},
     "kpi_analysis": {"name": "KPI analysis", "group": "analytics"},
@@ -71,6 +71,11 @@
       "name": "AI agent workflows and skills",
       "parent": "workflow_automation",
       "type": "AI workflows"
+    },
+    "ai_platform_admin": {
+      "name": "AI platform administration",
+      "parent": "agent_platforms",
+      "type": "Platform"
     },
     "ai_portfolio": {
       "name": "Portfolio showing AI-assisted or AI-built work",
@@ -123,7 +128,7 @@
       "type": "Voice infra"
     },
     "change_mgmt": {
-      "name": "Change management and product delivery",
+      "name": "Product management and delivery",
       "parent": "business_analysis",
       "type": "Delivery"
     },
@@ -198,7 +203,7 @@
       "type": "Delivery"
     },
     "design_direction": {
-      "name": "Staff-level design direction: patterns, systems, strategy, critique",
+      "name": "Design strategy",
       "parent": "leadership",
       "type": "Leadership"
     },
@@ -293,7 +298,7 @@
       "type": "Agent tooling"
     },
     "mentoring": {
-      "name": "Mentoring and technical leadership",
+      "name": "Leadership and mentoring",
       "parent": "leadership",
       "type": "Leadership"
     },
@@ -333,7 +338,7 @@
       "type": "Communication"
     },
     "product_fluency": {
-      "name": "Deep product fluency on an AI agent platform",
+      "name": "AI agent platform expertise",
       "parent": "agent_platforms",
       "type": "Product expertise"
     },
@@ -420,6 +425,11 @@
     },
     "whatsapp": {
       "name": "WhatsApp Business Platform or similar messaging surfaces",
+      "parent": "whatsapp",
+      "type": "Platform"
+    },
+    "workplace_admin": {
+      "name": "Workplace platform and access administration",
       "parent": "whatsapp",
       "type": "Platform"
     }
