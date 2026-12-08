@@ -23,9 +23,12 @@ An exploratory study of LinkedIn job postings for conversation design, UX and re
 |---|---|
 | `index.html` | The whole site: layout, styles and charts, with no build step and no external libraries. |
 | `data/postings.json` | One record per posting (fields such as title, career path, focus, work model, years asked, skills and their level). |
+| `skill/SKILL.md` | The Claude skill used to log and analyze each posting, in a generic version to adapt. |
 | `data/skills.json` | The skill groups, the merged skills and the literal skills the postings name, with the parent of each one. |
 
 ## Adapting it to another profession
+
+The folder `skill/` holds `SKILL.md`, a Claude skill to run the same study for your own field: paste a posting and it logs it, builds the record and analyzes it against your profile (a section you fill in). Add it to Claude as a skill (or paste it into a project's instructions), then share your first posting: if your study documents don't exist yet, Claude offers to create them and asks about your profile first.
 
 1. Fork or copy this repository.
 2. Replace `data/postings.json` with your own postings, keeping the same fields. Skill levels are `m` (must-have), `n` (nice-to-have), `u` (unclear) and `i` (implied).
