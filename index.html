@@ -115,6 +115,19 @@ button.lnk:hover{text-decoration:underline}
   .drow{grid-template-columns:1fr 26px}.drow .dl{grid-column:1/-1}
 }
 /* Overview hubs */
+/* Conversation design highlight */
+.cdv{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.cdbig{font-size:16px;margin:0 0 10px}.cdbig .num{font-family:var(--mono);font-weight:500}
+.cdcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cdcol{border-top:3px solid;padding-top:8px}.cdcol h3{margin:0 0 8px!important;color:var(--ink)!important}
+.cddots{display:flex;flex-wrap:wrap;gap:8px}
+.cddot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:500 11px var(--mono);border:2px solid var(--muted);color:var(--muted);background:transparent;cursor:pointer;padding:0}
+.cddot:hover{background:var(--accent-soft)}
+.cddot.named{background:var(--mark);border-color:var(--mark);color:var(--mark-ink)}
+.cdleg{margin-top:12px}.cdk{width:12px;height:12px;border-radius:50%;border:2px solid var(--muted);display:inline-block}.cdk.named{background:var(--mark);border-color:var(--mark)}
+.cdwords{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.cdchips{display:flex;flex-wrap:wrap;gap:6px}.cdchip{background:var(--accent-soft);border-radius:99px;padding:3px 11px;font-size:13px}
+@media(max-width:700px){.cdv{grid-template-columns:1fr}.cdcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* One hub per row, read top to bottom (Sofía, 2026-11-30): side by side they competed for attention. */
 .grid.ov{margin-top:14px;grid-template-columns:1fr}
 .tiles.k4{grid-template-columns:repeat(4,1fr)}
@@ -275,7 +288,7 @@ var LV={m:"Must-have",u:"Level unclear",i:"Implied, not named",n:"Nice-to-have"}
 var LVC={m:"lm",u:"lu",i:"li",n:"ln"};
 var CDL={yes:"Yes",partly:"Partly",no:"No"};          /* labels for cd_named */
 var CDC={yes:" v",partly:" b",no:""};                 /* same colour scale as skill levels: violet, blue, grey */
-var FL={yb:"Years asked",wm:"Work model",tfb:"Title family",salary_stated:"States a salary",benefits:"Benefits",ar:"Based in Argentina",a100:"100+ applicants",repost:"Reposted",fast:"100+ applicants within 2 days",family:"Career path",path:"Path",coding:"Coding",work_model:"Work model",employer_type:"Employer",title_family:"Title family",origin:"Company origin",profile:"Profile",years_label:"Years asked",lang:"Posting language",employment:"Employment"};
+var FL={yb:"Years asked",wm:"Work model",tfb:"Title family",salary_stated:"States a salary",benefits:"Benefits",ar:"Based in Argentina",a100:"100+ applicants",repost:"Reposted",fast:"100+ applicants within 2 days",family:"Career path",path:"Focus",coding:"Coding",work_model:"Work model",employer_type:"Employer",title_family:"Title family",origin:"Company origin",profile:"Profile",years_label:"Years asked",lang:"Posting language",employment:"Employment"};
 var TABS=[["overview","Overview"],["skills","Skills"],["roles","Roles"],["postings","Postings"]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function $(id){return document.getElementById(id);}
@@ -332,7 +345,7 @@ var LEGEND='<div class="legend"><span><i class="lm"></i>Must-have</span><span><i
 /* key=true marks the key datum of the row; the label also carries a hover and screen-reader text, so it does not rely on colour alone. */
 function tile(v,of,label,key){return '<div class="tile'+(key?' key':'')+'">'+(key?'<span class="flag-mark" title="Key finding" aria-label="Key finding">key</span>':'')+'<b>'+v+(of!=null?'<small>of '+of+'</small>':'')+'</b><span>'+esc(label)+'</span></div>';}
 /* Career-path families, in order of size in the first 18 postings; colours in CSS (--f-*). */
-var FAMS=[["Product design","pd"],["AI engineering","eng"],["UX","ux"],["Consulting","cons"]];
+var FAMS=[["Product design","pd"],["Engineering","eng"],["UX","ux"],["Consulting","cons"]];
 /* Role families (domains) grouped into the three Role fusion areas, with UX as the axis (decided 2026-12-06).
    Families not listed (consulting, delivery, sales, support, governance, QA, media, learning) stay outside the circles. */
 var AREA={"UX research and strategy":"UX","conversation/agent design":"UX","content and UX writing":"UX","localization":"UX",
@@ -369,6 +382,31 @@ function derive(p){
 var TFAM=[["Designer",["Designer"]],["Engineer / Developer / Analyst",["Engineer","Developer","Analyst"]],["Manager",["Manager"]],["Strategist / Consultant",["Strategist","Consultant"]],["Specialist",["Specialist"]]];
 /* A filter button: tapping it filters the whole page, tapping again removes the filter. */
 function fattr(k,v){return ' data-fk="'+esc(k)+'" data-fv="'+esc(String(v))+'"'+(S.filters[k]===String(v)?' aria-pressed="true"':' aria-pressed="false"');}
+/* Conversation design highlight (v1 cut, 2026-12-08). Which postings ask for the work comes from the data (skill conv_design);
+   whether they name it, and the words the others use, were read from the posting texts (Tracker Synthesis, "Conversation design in the postings"). */
+var CD_NAMED={11:"a nice-to-have list",31:"the description",36:"the title",42:"the description"};
+var CD_WORDS={1:"voice dialog design (VUI)",9:"AI agent scripts and decision trees",10:"designing conversational agents",12:"an assistant's conversation as the product",35:"chat flows",3:"conversational flows, to build them"};
+function cdHub(L){
+  var n=L.length,cd=L.filter(function(p){return p.skills&&p.skills.conv_design;});
+  if(!cd.length)return "";
+  var named=cd.filter(function(p){return CD_NAMED[p.n];});
+  var where={};named.forEach(function(p){where[CD_NAMED[p.n]]=(where[CD_NAMED[p.n]]||0)+1;});
+  var W=["the title","the description","a nice-to-have list"].filter(function(w){return where[w];}).map(function(w){var k=where[w];return (k===1?"once":k===2?"twice":k+" times")+" in "+w;});
+  var famsIn=FAMS.filter(function(f){return cd.some(function(p){return p.family===f[0];});});
+  var cols=famsIn.map(function(f){
+    var ps=cd.filter(function(p){return p.family===f[0];});
+    return '<div class="cdcol" style="border-color:var(--f-'+f[1]+')"><h3>'+esc(f[0])+'</h3><div class="cddots">'+ps.map(function(p){
+      var nm=CD_NAMED[p.n],tip=tag(p)+" — "+(nm?"named in "+nm:(CD_WORDS[p.n]||"described with other words"));
+      return '<button class="cddot'+(nm?' named':'')+'" data-post="'+p.n+'" data-tip="'+esc(tip)+'" aria-label="'+esc(tip)+'">'+p.n+'</button>';
+    }).join("")+'</div></div>';
+  }).join("");
+  var words=cd.filter(function(p){return !CD_NAMED[p.n]&&CD_WORDS[p.n];}).map(function(p){return '<span class="cdchip">'+esc(CD_WORDS[p.n])+' <span class="num">#'+p.n+'</span></span>';}).join("");
+  return hub("Conversation design: asked for, rarely named","Postings that ask for conversation design work, as a duty or a requirement, by career path. Tap a dot to open the posting.",
+    '<div class="cdv"><div><p class="cdbig"><span class="num">'+cd.length+' of '+n+'</span> postings ask for the work, across '+(famsIn.length===FAMS.length?'all four':famsIn.length)+' career paths.</p>'+
+    (named.length?'<p class="cdbig"><span class="keynum">'+named.length+' of '+cd.length+'</span> call it by its name: '+W.join(", ")+'.</p>':'<p class="cdbig">None of them calls it by its name.</p>')+
+    '</div><div><div class="cdcols">'+cols+'</div><div class="legend cdleg"><span><i class="cdk named"></i>Named "conversation(al) design"</span><span><i class="cdk"></i>Described with other words</span></div></div></div>'+
+    (words?'<div class="cdwords"><h3>How the others say it</h3><div class="cdchips">'+words+'</div></div>':''),null,"wide");
+}
 function overview(L){
   var n=L.length;
   if(!n)return '<div class="empty">No postings match these filters.</div>';
@@ -403,7 +441,7 @@ function overview(L){
   /* Skills by group, plus the most named tools */
   var tm={};L.forEach(function(p){(p.tools||[]).forEach(function(t){tm[t]=(tm[t]||0)+1;});});
   var top=Object.keys(tm).filter(function(t){return tm[t]>=4;}).sort(function(a,b){return tm[b]-tm[a]||a.localeCompare(b);});
-  var skills=hub("Skills by career path","<b>Rows are career paths; columns are the six core skill groups.</b> Each cell counts the postings of that career path that ask for the group: the darker, the larger the share. Consulting has 3 postings and UX 6, so read those rows with care.",
+  var skills=hub("Skills by career path","<b>Rows are career paths; columns are the six core skill groups.</b> Each cell counts the postings of that career path that ask for the group: the darker, the larger the share. Consulting has 3 postings and UX 7, so read those rows with care.",
     skillHeat(L)+(top.length?'<p class="line">Most named tools: '+top.map(function(t){return '<button class="lnk" data-tool="'+esc(t)+'">'+esc(t)+'</button> <span class="num">'+tm[t]+'</span>';}).join(" · ")+'</p>':''),["skills","All skills and tools, in Skills"],"wide");
 
   /* Work conditions */
@@ -424,7 +462,7 @@ function overview(L){
   var demand=hub("Posting demand","A snapshot from the day each posting was seen.",
     '<div class="figs">'+fig(a100.length,n,"had 100+ applicants",ids(a100),"a100",true)+fig(rep.length,n,"were reposted",ids(rep),"repost",true)+fig(fast.length,n,"reached 100+ applicants within "+DEMAND_DAYS+" days",ids(fast),"fast",true)+'</div>',null);
 
-  return tiles+'<div class="grid ov">'+ask+paths+skills+work+demand+'</div>';
+  return tiles+'<div class="grid ov">'+ask+paths+skills+cdHub(L)+work+demand+'</div>';
 }
 function skillsTab(L){
   var n=L.length,nlit=Object.keys(S.skills).length;
@@ -566,7 +604,7 @@ function fusion(L){
     }).join("")+'</div>';
   }).join("");
   var out=L.filter(function(p){return !regionOf(p);}).length;
-  return '<section class="card wide fusion"><h2>Career paths and role fusion</h2><p class="note">Each posting placed by the kinds of work it asks for: UX (research, strategy, conversation and content design), UI and visual design, and engineering (code, front end, data). Numbers count postings; hover or tap one to see which they are. Consulting, governance, QA, media production and learning stay outside the circles.</p>'+
+  return '<section class="card wide fusion"><h2>Career paths and role fusion</h2><p class="note">Every posting in this study involves AI, so the career-path names leave it out. Each posting placed by the kinds of work it asks for: UX (research, strategy, conversation and content design), UI and visual design, and engineering (code, front end, data). Numbers count postings; hover or tap one to see which they are. Consulting, governance, QA, media production and learning stay outside the circles.</p>'+
     '<div class="vwrap">'+venn+(sel?'<button class="lnk" data-reg="'+sel+'">Show all</button>':'')+'</div>'+
     (out?'<p class="note">'+out+' postings fall outside the three areas.</p>':'')+
     '<div class="fcols">'+cols+'</div></section>';
@@ -624,7 +662,7 @@ function postModal(n){
   var sk=["m","u","i","n"].map(function(l){return byL[l].length?'<div class="sec"><h4>'+LV[l]+'</h4><ul class="plain">'+byL[l].join("")+'</ul></div>':"";}).join("");
   return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Posting '+p.n+'"><button class="x" data-close="1">Close</button><div><div class="num">#'+nn(p)+' · seen '+esc(p.date_seen)+'</div><h2>'+esc(p.title)+'</h2><div>'+esc(p.employer_type)+'</div></div>'+
   '<p style="margin:0">'+esc(p.body)+'</p>'+
-  '<div class="facts">'+fact("Career path",(p.family||"")+(p.boundary?" (boundary with "+p.boundary+")":""))+fact("Path in detail",p.path)+fact("Location",p.location)+fact("Work model",p.work_model)+fact("Employment",p.employment)+fact("Seniority",p.seniority)+fact("Years asked",p.years_label)+fact("Degree filter",p.degree||"none")+fact("Profile",p.profile+(p.profile_note?" ("+p.profile_note+")":""))+fact("Coding",p.coding+((p.languages||[]).length?" ("+p.languages.join(", ")+")":""))+fact("Technical load",p.tech_load)+fact("Voice or text",p.voice_text)+fact("Origin · size",(p.origin||"not stated")+" · "+(p.size||"not stated"))+fact("Posted",p.age+(p.repost?" (repost)":""))+fact("Applicants when seen",p.applicants+(p.closed?" · closed":""))+fact("Posting language",p.lang)+'</div>'+
+  '<div class="facts">'+fact("Career path",(p.family||"")+(p.boundary?" (boundary with "+p.boundary+")":""))+fact("Focus",p.path)+fact("Location",p.location)+fact("Work model",p.work_model)+fact("Employment",p.employment)+fact("Seniority",p.seniority)+fact("Years asked",p.years_label)+fact("Degree filter",p.degree||"none")+fact("Profile",p.profile+(p.profile_note?" ("+p.profile_note+")":""))+fact("Coding",p.coding+((p.languages||[]).length?" ("+p.languages.join(", ")+")":""))+fact("Technical load",p.tech_load)+fact("Voice or text",p.voice_text)+fact("Origin · size",(p.origin||"not stated")+" · "+(p.size||"not stated"))+fact("Posted",p.age+(p.repost?" (repost)":""))+fact("Applicants when seen",p.applicants+(p.closed?" · closed":""))+fact("Posting language",p.lang)+'</div>'+
   '<div class="sec"><h4>Role families merged</h4><div class="tags">'+(p.domains||[]).map(function(d){return '<span class="tag">'+esc(d)+'</span>';}).join("")+'</div></div>'+
   ((p.tools||[]).length?'<div class="sec"><h4>Tools and platforms named</h4><div class="tags">'+p.tools.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div></div>':"")+
   sk+

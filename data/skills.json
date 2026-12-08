@@ -42,6 +42,7 @@
     "presenting_to_execs": {"name": "Presenting to execs", "group": "communication"},
     "documentation": {"name": "Documentation", "group": "communication"},
     "customer_training": {"name": "Customer training", "group": "communication"},
+    "marketing_graphics": {"name": "Marketing graphics", "group": "communication"},
     "portfolio": {"name": "Portfolio", "group": "portfolio_credentials"},
     "tech_degree": {"name": "Tech degree", "group": "portfolio_credentials"},
     "vendor_certification": {"name": "Vendor certification", "group": "portfolio_credentials"},
@@ -277,6 +278,11 @@
       "parent": "ai_compliance",
       "type": "Governance"
     },
+    "graphic_marketing": {
+      "name": "Marketing and graphic design",
+      "parent": "marketing_graphics",
+      "type": "Design/Content"
+    },
     "hackathons": {
       "name": "AI hackathons or community projects",
       "parent": "portfolio",
@@ -301,6 +307,16 @@
       "name": "Leadership and mentoring",
       "parent": "leadership",
       "type": "Leadership"
+    },
+    "ml_eval": {
+      "name": "Machine learning model evaluation",
+      "parent": "machine_learning",
+      "type": "Data/ML"
+    },
+    "ml_nlp": {
+      "name": "Machine learning and NLP fundamentals",
+      "parent": "machine_learning",
+      "type": "Data/ML"
     },
     "mobile_design": {
       "name": "Mobile app design (iOS/Android), shipped end to end",
