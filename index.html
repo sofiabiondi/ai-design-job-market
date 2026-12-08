@@ -126,7 +126,7 @@ button.lnk:hover{text-decoration:underline}
 .cddot.named{background:var(--mark);border-color:var(--mark);color:var(--mark-ink)}
 .cdleg{margin-top:12px}.cdk{width:12px;height:12px;border-radius:50%;border:2px solid var(--muted);display:inline-block}.cdk.named{background:var(--mark);border-color:var(--mark)}
 .cdwords{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
-.cdchips{display:flex;flex-wrap:wrap;gap:6px}.cdchip{background:var(--accent-soft);border-radius:99px;padding:3px 11px;font-size:13px}
+.cdchips{display:flex;flex-wrap:wrap;gap:6px}.cdchip{background:var(--accent-soft);border-radius:99px;padding:3px 11px;font-size:13px;border:0;font-family:inherit;color:inherit;cursor:pointer}.cdchip:hover,.cdchip:focus-visible{box-shadow:0 0 0 1.5px var(--ink)}
 @media(max-width:700px){.cdv{grid-template-columns:1fr}.cdcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* One hub per row, read top to bottom (Sofía, 2026-11-30): side by side they competed for attention. */
 .grid.ov{margin-top:14px;grid-template-columns:1fr}
@@ -179,6 +179,8 @@ button.fig:hover,button.fig.on{background:var(--accent-soft)}button.fig.on{box-s
 /* Role fusion: Venn on top, centred and smaller than the card; four family columns below, with clear space between. */
 .vwrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 32px}
 .venn{width:100%;max-width:340px;height:auto;overflow:visible}
+.vbox{width:100%;display:flex;flex-direction:column;align-items:center}
+.vread{font-size:13px;color:var(--muted);text-align:center;min-height:2.6em;margin:4px 0 0;max-width:340px}.vread b{color:var(--ink);font-weight:500}
 .vc{fill-opacity:.16;stroke-width:1.5;stroke-opacity:.7}
 .vu{fill:var(--f-ux);stroke:var(--f-ux)}.vd{fill:var(--f-pd);stroke:var(--f-pd)}.ve{fill:var(--f-eng);stroke:var(--f-eng)}.vk{fill:var(--f-cons);stroke:var(--f-cons)}
 .va{font-family:var(--body);font-size:14px;font-weight:600;fill:var(--ink)}
@@ -283,7 +285,7 @@ footer{color:var(--muted);font-size:12.5px;max-width:80ch}
 (function(){
 "use strict";
 /* S holds everything the page knows: the postings, the skills catalogue, and what the reader has selected. */
-var S={postings:[],skills:{},groups:[],merged:{},parts:{},open:{},literal:false,region:null,gapSel:null,allTools:false,filters:{},tab:"overview",group:"All",loaded:false,state:"loading",modal:null};
+var S={postings:[],skills:{},groups:[],merged:{},parts:{},open:{},literal:false,region:null,oreg:null,gapSel:null,allTools:false,filters:{},tab:"overview",group:"All",loaded:false,state:"loading",modal:null};
 var LV={m:"Must-have",u:"Level unclear",i:"Implied, not named",n:"Nice-to-have"};
 var LVC={m:"lm",u:"lu",i:"li",n:"ln"};
 var CDL={yes:"Yes",partly:"Partly",no:"No"};          /* labels for cd_named */
@@ -400,7 +402,7 @@ function cdHub(L){
       return '<button class="cddot'+(nm?' named':'')+'" data-post="'+p.n+'" data-tip="'+esc(tip)+'" aria-label="'+esc(tip)+'">'+p.n+'</button>';
     }).join("")+'</div></div>';
   }).join("");
-  var words=cd.filter(function(p){return !CD_NAMED[p.n]&&CD_WORDS[p.n];}).map(function(p){return '<span class="cdchip">'+esc(CD_WORDS[p.n])+' <span class="num">#'+p.n+'</span></span>';}).join("");
+  var words=cd.filter(function(p){return !CD_NAMED[p.n]&&CD_WORDS[p.n];}).map(function(p){return '<button class="cdchip" data-post="'+p.n+'">'+esc(CD_WORDS[p.n])+' <span class="num">#'+p.n+'</span></button>';}).join("");
   return hub("Conversation design: asked for, rarely named","Postings that ask for conversation design work, as a duty or a requirement, by career path. Tap a dot to open the posting.",
     '<div class="cdv"><div><p class="cdbig"><span class="num">'+cd.length+' of '+n+'</span> postings ask for the work, across '+(famsIn.length===FAMS.length?'all four':famsIn.length)+' career paths.</p>'+
     (named.length?'<p class="cdbig"><span class="keynum">'+named.length+' of '+cd.length+'</span> call it by its name: '+W.join(", ")+'.</p>':'<p class="cdbig">None of them calls it by its name.</p>')+
@@ -430,18 +432,18 @@ function overview(L){
   var ask=hub("What they ask for","The entry barriers: experience, code and the job title itself.",
     '<h3>Years asked</h3>'+stack([["5+",y5.length,"lm"],["3+",y3,"lu"],["Junior or under 3",yj,"ln"],["Not stated",yn,"lx"]],n,"yb")+
     '<h3>Coding asked</h3>'+stack([["Production code",cm,"lm",null,"mandatory"],["Basic or prototyping",cb,"lu",null,"basic"],["None",n-cm-cb,"ln",null,"none"]],n,"coding")+
-    '<h3>Title family</h3>'+bars(tf,n,"tfb"),["roles","Title versus body, in Roles"]);
+    '<h3>Title family</h3><p class="note">The job title grouped by its main role word (Designer, Engineer, Manager…), whatever the body asks for. Tap one to filter the page.</p>'+bars(tf,n,"tfb"),["roles","Title versus body, in Roles"]);
 
   /* Career paths and role fusion */
   var fam=FAMS.map(function(f){var ps=L.filter(function(p){return p.family===f[0];});return '<button class="frow'+(S.filters.family===f[0]?' on':'')+'" data-fk="family" data-fv="'+esc(f[0])+'" data-tip="'+esc(ids(ps))+'"><i class="f-'+f[1]+'"></i><span>'+esc(f[0])+'</span><b>'+ps.length+'</b></button>';}).join("");
   var fused=cnt(L,uxFused);
-  var paths=hub("Career paths and role fusion","Four families of career path. Tap one to filter the page.",
-    '<div class="pathsv"><div><div class="fams">'+fam+'</div><p class="line"><span class="keynum">'+fused+' of '+n+'</span> ask for UX together with UI or engineering.</p></div>'+vennSvg(L,false)+'</div>',["roles","Role fusion, in Roles"]);
+  var paths=hub("Career paths and role fusion","Four families of career paths. Tap one to filter the page.",
+    '<div class="pathsv"><div><div class="fams">'+fam+'</div><p class="line"><span class="keynum">'+fused+' of '+n+'</span> ask for UX together with UI or engineering.</p></div>'+vennSvg(L,"ov")+'</div>',["roles","Role fusion, in Roles"]);
 
   /* Skills by group, plus the most named tools */
   var tm={};L.forEach(function(p){(p.tools||[]).forEach(function(t){tm[t]=(tm[t]||0)+1;});});
   var top=Object.keys(tm).filter(function(t){return tm[t]>=4;}).sort(function(a,b){return tm[b]-tm[a]||a.localeCompare(b);});
-  var skills=hub("Skills by career path","<b>Rows are career paths; columns are the six core skill groups.</b> Each cell counts the postings of that career path that ask for the group: the darker, the larger the share. Consulting has 3 postings and UX 7, so read those rows with care.",
+  var skills=hub("Skills by career path","<b>Rows are career paths; columns are the six core skill groups.</b> Consulting has 3 postings and UX 7: read those rows with care.",
     skillHeat(L)+(top.length?'<p class="line">Most named tools: '+top.map(function(t){return '<button class="lnk" data-tool="'+esc(t)+'">'+esc(t)+'</button> <span class="num">'+tm[t]+'</span>';}).join(" · ")+'</p>':''),["skills","All skills and tools, in Skills"],"wide");
 
   /* Work conditions */
@@ -452,15 +454,15 @@ function overview(L){
   var bt={};L.forEach(function(p){(p.benefit_types||[]).forEach(function(b){bt[b]=(bt[b]||0)+1;});});
   var btl=Object.keys(bt).sort(function(a,b){return bt[b]-bt[a]||a.localeCompare(b);});
   var work=hub("Work conditions","Where and how the job is done, and what the posting offers.",
-    '<h3>Work model</h3>'+stack([["Remote",wr,"lm"],["Hybrid",wh,"lu"],["On-site",wo,"ln"],["Not stated",wx,"lx"]],n,"wm")+
-    '<div class="figs">'+fig(sal.length,n,"state a salary",ids(sal),"salary_stated",true)+fig(ben.length,n,"list concrete benefits",ids(ben),"benefits","listed")+fig(ft.length,n,"full-time, open-ended",ids(ft),"employment","full-time")+fig(ar.length,n,"based in Argentina",ids(ar),"ar",true)+'</div>'+
+    '<h3>Work model</h3>'+stack([["Remote",wr,"lm"],["Hybrid",wh,"lu"],["On-site",wo,"ln"],["Not stated",wx,"lx"]],n)+
+    '<div class="figs">'+fig(sal.length,n,"state a salary",ids(sal))+fig(ben.length,n,"list concrete benefits",ids(ben))+fig(ft.length,n,"full-time, open-ended",ids(ft))+fig(ar.length,n,"based in Argentina",ids(ar))+'</div>'+
     (btl.length?'<p class="line">Most common benefits: '+btl.map(function(b){return esc(b)+' <span class="num">'+bt[b]+'</span>';}).join(" · ")+'</p>':''),["postings","Every posting, in Postings"]);
 
   /* Posting demand, last: a snapshot, not a measure */
   var a100=L.filter(function(p){return p.a100;}),rep=L.filter(function(p){return p.repost;});
   var fast=L.filter(function(p){return p.fast;});
   var demand=hub("Posting demand","A snapshot from the day each posting was seen.",
-    '<div class="figs">'+fig(a100.length,n,"had 100+ applicants",ids(a100),"a100",true)+fig(rep.length,n,"were reposted",ids(rep),"repost",true)+fig(fast.length,n,"reached 100+ applicants within "+DEMAND_DAYS+" days",ids(fast),"fast",true)+'</div>',null);
+    '<div class="figs">'+fig(a100.length,n,"had 100+ applicants",ids(a100))+fig(rep.length,n,"were reposted",ids(rep))+fig(fast.length,n,"reached 100+ applicants within "+DEMAND_DAYS+" days",ids(fast))+'</div>',null);
 
   return tiles+'<div class="grid ov">'+ask+paths+skills+cdHub(L)+work+demand+'</div>';
 }
@@ -541,20 +543,23 @@ function drawCloud(){
    then the cross-cutting groups as plain rows. Tooltips name the most asked merged skills, not the count again. */
 var CORE_N=6;
 function topLine(L,gid){return mergedData(L,gid).slice(0,3).map(function(r){return r.name+" "+r.ps.length;}).join(" · ");}
+/* What a group covers: its merged skills, in the order of skills.json. */
+function gCovers(gid){var m=Object.keys(S.merged).filter(function(k){return S.merged[k].group===gid;}).map(function(k){return S.merged[k].name;});
+  return m.length?m.length>1?m.slice(0,-1).join(", ")+" and "+m[m.length-1]:m[0]:"";}
 function skillHeat(L){
   var n=L.length,asks=function(ps,gid){var parts=groupParts(gid);return ps.filter(function(p){return best(p,parts);});};
   var gs=S.groups.map(function(g){return {g:g,c:asks(L,g.id).length};});
   var core=gs.slice(0,CORE_N).sort(function(a,b){return b.c-a.c;}),rest=gs.slice(CORE_N).sort(function(a,b){return b.c-a.c;});
   var fams=FAMS.map(function(f){return {f:f,ps:L.filter(function(p){return p.family===f[0];})};}).filter(function(x){return x.ps.length;});
-  var head='<div></div>'+core.map(function(x){var t=topLine(L,x.g.id);return '<div class="hh"'+(t?' data-tip="Top: '+esc(t)+'"':'')+'>'+esc(x.g.name)+'<small>'+x.c+' of '+n+'</small></div>';}).join("");
+  var head='<div></div>'+core.map(function(x){var t=topLine(L,x.g.id);var cv=gCovers(x.g.id);return '<div class="hh"'+(t?' data-tip="Top: '+esc(t)+'"':'')+(cv?' data-read="'+esc(x.g.name+" covers "+cv+".")+'"':'')+'>'+esc(x.g.name)+'<small>'+x.c+' of '+n+'</small></div>';}).join("");
   var rows=fams.map(function(x){
     return '<div class="hp"><span><i class="f-'+x.f[1]+'"></i>'+esc(x.f[0])+'</span><small>'+x.ps.length+' postings</small></div>'+core.map(function(c){
       var a=asks(x.ps,c.g.id),k=a.length,m=x.ps.length,sh=Math.round(k/m*100),t=topLine(x.ps,c.g.id);
-      return '<div class="hc'+(sh>55?' dk':'')+'" style="background:color-mix(in srgb,var(--lv-m) '+Math.max(6,sh)+'%,var(--surface))"'+(t?' data-tip="Top: '+esc(t)+'"':'')+' data-read="'+esc(k+" of the "+m+" "+x.f[0]+" postings ask for "+c.g.name+".")+'">'+k+'<span>/'+m+'</span></div>';
+      return '<div class="hc'+(sh>55?' dk':'')+'" style="background:color-mix(in srgb,var(--lv-m) '+Math.max(6,sh)+'%,var(--surface))"'+(t?' data-tip="Top: '+esc(t)+'"':'')+' data-read="'+esc(k?x.f[0]+" postings that ask for "+c.g.name+": "+a.map(tag).join(" · ")+". The group covers "+gCovers(c.g.id)+".":"No "+x.f[0]+" posting asks for "+c.g.name+".")+'">'+k+'<span>/'+m+'</span></div>';
     }).join("");
   }).join("");
   var plain=rest.map(function(x){var t=topLine(L,x.g.id);return '<div class="hr"'+(t?' data-tip="Top: '+esc(t)+'"':'')+'><span>'+esc(x.g.name)+'</span><span class="m"><span style="width:'+(n?x.c/n*100:0)+'%"></span></span><b>'+x.c+'</b></div>';}).join("");
-  return '<div class="heat" style="--cols:'+core.length+'">'+head+rows+'</div><p class="hread" id="hread" aria-live="polite">Hover or tap a cell to read it.</p>'+
+  return '<div class="heat" style="--cols:'+core.length+'">'+head+rows+'</div><p class="hread" id="hread" aria-live="polite">Hover or tap a cell to see which postings they are, or a column name to see what the group covers.</p>'+
     '<h3>Cross-cutting skills</h3><div class="hrest">'+plain+'</div>';
 }
 /* Skills tab: one lollipop per group (a thin line ending in a dot); the most asked group is marked in orange.
@@ -580,18 +585,24 @@ var REG=[  /* region key, label for screen readers, number position in the SVG *
   ["I","UI only",92,104],["E","Engineering only",268,104],["U","UX only",180,268],
   ["IE","UI and engineering",180,84],["IU","UI and UX",124,192],["EU","Engineering and UX",236,192],
   ["IEU","All three",180,152]];
-/* The Venn. interactive=false draws numbers only (Overview); the interaction lives in Roles. */
+/* The Venn, on both tabs. Hover a number to list its postings in the line under it; a tap keeps that list.
+   In Roles the tap also dims the other postings (S.region); in the Overview it only keeps the list (S.oreg). */
+var VBY={};
+function vLine(reg){
+  if(!reg)return "Hover or tap a number to see its postings.";
+  var r=REG.filter(function(x){return x[0]===reg;})[0],ps=VBY[reg]||[];
+  return '<b>'+esc(r?r[1]:reg)+'</b>: '+ps.map(function(p){return '<button class="lnk" data-post="'+p.n+'">'+tag(p)+'</button>';}).join(" · ");
+}
 function vennSvg(L,interactive){
-  var by={};L.forEach(function(p){var r=regionOf(p);(by[r]=by[r]||[]).push(p);});
-  var sel=interactive?S.region:null;
-  return '<svg class="venn" viewBox="0 0 360 340" role="'+(interactive?'group':'img')+'" aria-label="Venn diagram of UI, engineering and UX: '+esc(REG.map(function(r){return r[1]+" "+(by[r[0]]||[]).length;}).join(", "))+'">'+
+  var by={};L.forEach(function(p){var r=regionOf(p);(by[r]=by[r]||[]).push(p);});VBY=by;
+  var ov=interactive!==true,att=ov?"data-oreg":"data-reg",sel=ov?S.oreg:S.region;
+  return '<div class="vbox"><svg class="venn" viewBox="0 0 360 340" role="group" aria-label="Venn diagram of UI, engineering and UX: '+esc(REG.map(function(r){return r[1]+" "+(by[r[0]]||[]).length;}).join(", "))+'">'+
     '<circle class="vc vd" cx="130" cy="122" r="96"/><circle class="vc ve" cx="230" cy="122" r="96"/><circle class="vc vu" cx="180" cy="208" r="96"/>'+
     '<text class="va" x="40" y="22" text-anchor="start">UI / visual</text><text class="va" x="320" y="22" text-anchor="end">Engineering</text><text class="va" x="180" y="334" text-anchor="middle">UX</text>'+
     REG.map(function(r){var c=(by[r[0]]||[]).length;
       if(!c)return '<text class="vn zero" x="'+r[2]+'" y="'+(r[3]+7)+'" text-anchor="middle" aria-hidden="true">0</text>';
-      if(!interactive)return '<text class="vn" x="'+r[2]+'" y="'+(r[3]+7)+'" text-anchor="middle" aria-hidden="true">'+c+'</text>';
-      return '<g class="vr'+(sel===r[0]?' sel':'')+'" data-reg="'+r[0]+'" tabindex="0" role="button" aria-pressed="'+(sel===r[0])+'" aria-label="'+r[1]+': '+c+' postings"><circle class="vring" cx="'+r[2]+'" cy="'+r[3]+'" r="19"/><text class="vn" x="'+r[2]+'" y="'+(r[3]+7)+'" text-anchor="middle">'+c+'</text></g>';
-    }).join("")+'</svg>';
+      return '<g class="vr'+(sel===r[0]?' sel':'')+'" '+att+'="'+r[0]+'" tabindex="0" role="button" aria-pressed="'+(sel===r[0])+'" aria-label="'+r[1]+': '+c+' postings"><circle class="vring" cx="'+r[2]+'" cy="'+r[3]+'" r="19"/><text class="vn" x="'+r[2]+'" y="'+(r[3]+7)+'" text-anchor="middle">'+c+'</text></g>';
+    }).join("")+'</svg><p class="vread" id="vread" data-pin="'+(sel||"")+'" aria-live="polite">'+vLine(sel)+'</p></div>';
 }
 function fusion(L){
   var sel=S.region;
@@ -713,7 +724,7 @@ function render(){
 function setTab(t){S.tab=t;try{history.replaceState(null,"","#"+t);}catch(e){location.hash=t;}render();window.scrollTo(0,0);}
 
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-close],[data-backdrop],[data-post],[data-skill],[data-merged],[data-reg],[data-gap],[data-alltools],[data-tool],[data-tab],[data-fk],[data-clear],[data-group],[data-gopen],[data-literal]");
+  var t=e.target.closest("[data-close],[data-backdrop],[data-post],[data-skill],[data-merged],[data-reg],[data-oreg],[data-gap],[data-alltools],[data-tool],[data-tab],[data-fk],[data-clear],[data-group],[data-gopen],[data-literal]");
   if(!t)return;
   var d=t.dataset;
   if(d.close){S.modal=null;renderModal();return;}
@@ -721,6 +732,7 @@ document.addEventListener("click",function(e){
   if(d.skill){S.modal={t:"skill",v:d.skill};renderModal();return;}
   if(d.merged){S.modal={t:"merged",v:d.merged};renderModal();return;}
   if(d.reg){S.region=S.region===d.reg?null:d.reg;render();return;}
+  if(d.oreg){S.oreg=S.oreg===d.oreg?null:d.oreg;render();return;}
   if(d.gap){S.gapSel=String(S.gapSel)===d.gap?null:d.gap;render();return;}
   if(d.alltools){S.allTools=d.alltools==="1";render();return;}
   if(d.gopen){S.open[d.gopen]=!S.open[d.gopen];render();return;}
@@ -734,8 +746,8 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&S.modal){S.modal=null;renderModal();return;}
-  var r=e.target.closest&&e.target.closest("g[data-reg]");
-  if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();S.region=S.region===r.dataset.reg?null:r.dataset.reg;render();var g=document.querySelector('g[data-reg="'+r.dataset.reg+'"]');if(g)g.focus();}
+  var r=e.target.closest&&e.target.closest("g[data-reg],g[data-oreg]");
+  if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();var o=!!r.dataset.oreg,k=o?r.dataset.oreg:r.dataset.reg;if(o)S.oreg=S.oreg===k?null:k;else S.region=S.region===k?null:k;render();var g=document.querySelector('g['+(o?'data-oreg':'data-reg')+'="'+k+'"]');if(g)g.focus();}
 });
 /* Two-way highlight in Role fusion, on hover only (a tap selects instead): a Venn number dims the other postings; a posting lights its number. */
 function fusionHover(reg,from){
@@ -745,7 +757,9 @@ function fusionHover(reg,from){
 document.addEventListener("pointerover",function(e){
   if(e.pointerType==="touch")return;
   var v=e.target.closest("g.vr"),b=e.target.closest(".pbox"),g=e.target.closest(".gdot");
-  if(v)fusionHover(v.dataset.reg,"venn");else if(b)fusionHover(b.dataset.preg,"post");
+  if(v)fusionHover(v.dataset.reg||v.dataset.oreg,"venn");else if(b)fusionHover(b.dataset.preg,"post");
+  var vl=$("vread");
+  if(vl){if(v)vl.innerHTML=vLine(v.dataset.reg||v.dataset.oreg);else if(vl.dataset.pin)vl.innerHTML=vLine(vl.dataset.pin);}
   /* Title versus body: hovering a dot shows its gap note in the line under the rows; leaving restores the selection. */
   var gl=$("gapline");
   if(gl){var keep=S.gapSel;S.gapSel=g?g.dataset.gap:keep;gl.innerHTML=gapLine(list());S.gapSel=keep;}
