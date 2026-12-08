@@ -2726,6 +2726,159 @@
     "work_model": "remote",
     "years": null,
     "years_label": "none (junior)"
+  },
+  {
+    "age": "1 week",
+    "applicants": "100+ applicants",
+    "benefit_types": [
+      "health coverage"
+    ],
+    "benefits": "listed",
+    "body": "Technical consulting partner for a global client's product and competitive-intelligence teams: turns ambiguous strategy talks into backlogs, reviews code and SQL, and builds AI workflows, data pipelines and dashboards on Google Cloud and Workspace; AI is built in code (LLM integrations, structured extraction, vector search).",
+    "boundary": "Consulting",
+    "cd_mention": "no",
+    "cd_named": "no",
+    "closed": false,
+    "coding": "mandatory",
+    "date_seen": "2026-12-08",
+    "degree": "",
+    "domains": [
+      "consulting and business analysis",
+      "software/AI engineering",
+      "data and analytics",
+      "delivery/project management",
+      "QA and evaluation"
+    ],
+    "employer_type": "consultancy or delivery center",
+    "employment": "full-time",
+    "family": "AI engineering",
+    "gap_conditions": [],
+    "gap_note": "Consultant title, but the must-haves include strong hands-on Python, SQL, REST APIs and Google Cloud, code and architecture review, and building data pipelines and AI workflows.",
+    "gaps": [
+      "hides_engineering"
+    ],
+    "lang": "English",
+    "languages": [
+      "Python",
+      "SQL"
+    ],
+    "location": "Greater Buenos Aires",
+    "n": 41,
+    "origin": "local (Argentina)",
+    "path": "Client-facing AI solution consulting",
+    "profile": "Bridge",
+    "profile_note": "Technical consultant with a Builder load: client sparring, backlogs and testing plans, plus Python, SQL, GCP and LLM workflows",
+    "repost": false,
+    "salary_stated": false,
+    "seniority": "senior",
+    "size": "not stated",
+    "skills": {
+      "client": "m",
+      "presenting": "m",
+      "english": "m",
+      "requirements_writing": "m",
+      "ownership_ambiguity": "m",
+      "cross_functional": "m",
+      "delivery_ownership": "m",
+      "rtm_uat": "m",
+      "software_design": "m",
+      "python": "m",
+      "sql_bi": "m",
+      "api": "m",
+      "cloud_llm": "m",
+      "rag_pipelines": "m",
+      "structured_output": "m",
+      "automation": "m",
+      "prompt_eval": "m",
+      "commercial": "u"
+    },
+    "tech_load": "high",
+    "title": "AI Solutions Consultant",
+    "title_family": "Consultant",
+    "tools": [
+      "Google Cloud Platform",
+      "BigQuery",
+      "Cloud Functions",
+      "Cloud Run",
+      "Apps Script",
+      "Google Workspace APIs",
+      "Gemini API",
+      "Python",
+      "SQL"
+    ],
+    "vocab": [
+      "agentic automations"
+    ],
+    "voice_text": "not stated",
+    "work_model": "hybrid",
+    "years": null,
+    "years_label": "not stated"
+  },
+  {
+    "age": "17 hours (feed post)",
+    "applicants": "not stated (feed post)",
+    "benefit_types": [],
+    "benefits": "none",
+    "body": "Designs enterprise voice and digital contact-center journeys: IVR call flows, conversational flows and prompts, bots, authentication, self-service and handoff to human agents, with research, wireframes, prototypes and usability testing; AI is the product being designed.",
+    "boundary": null,
+    "cd_mention": "body (VUI and conversational design principles, conversational UX, conversational flows)",
+    "cd_named": "yes",
+    "closed": false,
+    "coding": "none",
+    "date_seen": "2026-12-08",
+    "degree": "Bachelor's degree or foreign equivalent",
+    "domains": [
+      "conversation/agent design",
+      "UX research and strategy",
+      "UI/visual design"
+    ],
+    "employer_type": "consultancy or delivery center",
+    "employment": "not stated",
+    "family": "UX",
+    "gap_conditions": [],
+    "gap_note": "UX Designer title; the body is voice and conversation design for IVR and bots (VUI, call flows, intents, prompts, escalation).",
+    "gaps": [
+      "hides_design"
+    ],
+    "lang": "English",
+    "languages": [],
+    "location": "Remote (worldwide), not verified",
+    "n": 42,
+    "origin": "international",
+    "path": "UX / experience design with AI literacy",
+    "profile": "Craft",
+    "profile_note": "Senior UX designer for contact centers: VUI and IVR call flows, conversational UX, research and prototypes",
+    "repost": false,
+    "salary_stated": false,
+    "seniority": "senior",
+    "size": "not stated",
+    "skills": {
+      "conv_design": "m",
+      "voice_design": "m",
+      "ccaas": "m",
+      "ux_research": "m",
+      "visual_ui": "m",
+      "accessibility": "m",
+      "documentation": "m",
+      "cross_functional": "m",
+      "client": "u",
+      "analytics_kpis": "u",
+      "english": "i"
+    },
+    "tech_load": "low",
+    "title": "UX Designer",
+    "title_family": "Designer",
+    "tools": [
+      "Figma"
+    ],
+    "vocab": [
+      "bot",
+      "conversational AI"
+    ],
+    "voice_text": "both (voice-heavy)",
+    "work_model": "remote",
+    "years": 7,
+    "years_label": "7+"
   }
 
 ]
