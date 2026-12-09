@@ -55,7 +55,8 @@
     "digital_media": {"name": "Media and e-commerce", "group": "industry"},
     "cross_team_work": {"name": "Cross-team work", "group": "work_style"},
     "builder_mindset": {"name": "Builder mindset", "group": "work_style"},
-    "leadership": {"name": "Leadership", "group": "work_style"}
+    "leadership": {"name": "Leadership", "group": "work_style"},
+    "agile": {"name": "Agile methodologies", "group": "work_style"}
   },
   "items": {
     "accessibility": {
@@ -67,6 +68,12 @@
       "name": "Agent frameworks (LangGraph, CrewAI, AutoGen, Semantic Kernel)",
       "parent": "agent_development",
       "type": "Coding"
+    },
+    "agile": {
+      "name": "Agile methodologies",
+      "note": "Scrum, Kanban, sprints and agile teams.",
+      "parent": "agile",
+      "type": "Ways of working"
     },
     "agent_workflows": {
       "name": "AI agent workflows and skills",
