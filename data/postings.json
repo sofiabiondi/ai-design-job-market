@@ -3349,6 +3349,76 @@
     "work_model": "hybrid",
     "years": 3,
     "years_label": "3+"
+  },
+  {
+    "age": "2 weeks",
+    "applicants": "100+ applicants",
+    "benefit_types": [],
+    "benefits": "vague",
+    "body": "Senior product design for enterprise B2B SaaS and cybersecurity tools at a design studio serving US startups: research, usability tests and heuristic evaluations, flows and information architecture, Figma prototypes and high-fidelity UI, design systems, mentoring; AI does not appear in the posting.",
+    "boundary": "UX",
+    "cd_mention": "no",
+    "cd_named": "no",
+    "closed": false,
+    "coding": "none",
+    "date_seen": "2026-12-09",
+    "degree": "",
+    "domains": [
+      "UX research and strategy",
+      "UI/visual design"
+    ],
+    "employer_type": "consultancy or delivery center",
+    "employment": "full-time",
+    "family": "Product design",
+    "gap_conditions": [
+      "level"
+    ],
+    "gap_note": "Level: no level in the title → a highly experienced designer who mentors juniors, with 5+ years preferred.",
+    "gaps": [
+      "conditions"
+    ],
+    "lang": "English",
+    "languages": [],
+    "location": "Argentina",
+    "n": 50,
+    "origin": "not stated",
+    "path": "Product design",
+    "profile": "Craft",
+    "profile_note": "Senior product designer for complex B2B and cybersecurity tools: research to high-fidelity UI, design systems, mentoring",
+    "repost": false,
+    "salary_stated": false,
+    "seniority": "senior",
+    "size": "not stated",
+    "skills": {
+      "visual_ui": "m",
+      "ux_research": "m",
+      "accessibility": "m",
+      "agile": "m",
+      "design_eng_collab": "m",
+      "cross_functional": "m",
+      "mentoring": "m",
+      "presenting": "m",
+      "english": "m",
+      "design_portfolio": "m",
+      "b2b_saas": "m",
+      "frontend": "n",
+      "client": "n"
+    },
+    "tech_load": "low",
+    "title": "Product Designer (UX/UI)",
+    "title_family": "Designer",
+    "tools": [
+      "Figma",
+      "FigJam",
+      "Framer",
+      "Principle",
+      "HTML/CSS"
+    ],
+    "vocab": [],
+    "voice_text": "not stated",
+    "work_model": "remote",
+    "years": 5,
+    "years_label": "5+"
   }
 
 ]
