@@ -615,7 +615,7 @@ function fusion(L){
     }).join("")+'</div>';
   }).join("");
   var out=L.filter(function(p){return !regionOf(p);}).length;
-  return '<section class="card wide fusion"><h2>Career paths and role fusion</h2><p class="note">Every posting in this study involves AI, so the career-path names leave it out. Each posting placed by the kinds of work it asks for: UX (research, strategy, conversation and content design), UI and visual design, and engineering (code, front end, data). Numbers count postings; hover or tap one to see which they are. Consulting, governance, QA, media production and learning stay outside the circles.</p>'+
+  return '<section class="card wide fusion"><h2>Career paths and role fusion</h2><p class="note">Most postings in this study involve AI (42 of 50), so the career-path names leave it out. Each posting placed by the kinds of work it asks for: UX (research, strategy, conversation and content design), UI and visual design, and engineering (code, front end, data). Numbers count postings; hover or tap one to see which they are. Consulting, governance, QA, media production and learning stay outside the circles.</p>'+
     '<div class="vwrap">'+venn+(sel?'<button class="lnk" data-reg="'+sel+'">Show all</button>':'')+'</div>'+
     (out?'<p class="note">'+out+' postings fall outside the three areas.</p>':'')+
     '<div class="fcols">'+cols+'</div></section>';
